@@ -130,6 +130,64 @@ model's metric and spatial accuracy before supplying it as qualified depth.
 
 ## Workstation acceptance
 
+### Existing ALOHA camera forwarding and offline preparation
+
+Driver PR #580 is no longer being advanced as an independent camera feature.
+Do not deploy it solely to test this processor. Driver PR #588, inspected at
+`a77be93dd07c48f531f0a561e1029f9b613a9a94`, implements `ThreeViewLive` by
+forwarding the existing `/aloha_lab/camera/{front,left,right}/jpeg` messages.
+It republishes the complete `CompressedImage` unchanged, preserving both the
+header and JPEG. It does not create capture identity or session metadata.
+Therefore forwarding is compatible only when the upstream acquisition already
+provides a valid capture contract. A JPEG relay cannot infer worker reopen or
+physical device identity. The upstream ALOHA capture source was not present in
+the inspected Driver main tree and has not been verified on the workcell.
+This reference is a candidate integration path, not proof it is the particular
+implementation mentioned in the team's status update.
+
+The read-only preflight tool subscribes to two real RGB and two real VOP topics.
+It rejects plain optical labels, invalid/offline tags, inconsistent redundant
+source fields, stale/future stamps, changed device bindings, duplicate/reordered
+frames and retired sessions. RGB and VOP must match the complete original tag
+and nanosecond stamp. RGB establishes a reopened session; delayed VOP cannot.
+Each topic must have exactly one discovered publisher at the end of the check.
+The tool calls no MCP lifecycle methods, opens no camera and sends no CAN data.
+
+After sourcing the site's actual ROS setup, set the four topic variables from
+discovery and choose explicit diagnostic age/skew budgets:
+
+```sh
+PYTHONPATH=perception python3 perception/tools/capture_preflight.py \
+  --a-rgb "$A_RGB" --a-objects "$A_OBJECTS" \
+  --b-rgb "$B_RGB" --b-objects "$B_OBJECTS" \
+  --max-age-ms "$AGE_BUDGET_MS" --max-offset-ms "$SKEW_BUDGET_MS" \
+  --seconds 15 > capture-preflight.json
+```
+
+Exit 0 means current provenance checks passed; exit 1 means evidence was
+insufficient. Only a passing check includes `rig_candidate`, using observed
+camera/device IDs and supplied real topics. Review this candidate before using
+it as `rig_json`. It contains no calibration, depth or measured clock-error
+claim. Historical rejects remain in `errors` even after valid recovery.
+The bounded check does not prove a physical serial binding, exposure timing,
+pixel correctness, model accuracy, lifecycle loss/recovery or Core/Monitor
+delivery. Test those separately. Do not refresh old stamps to satisfy it.
+
+Offline regression (no hardware, ROS stubs for processor tests):
+
+2026-12-01 offline run: 88 passed, including seven new preflight cases.
+CLI help and Git whitespace checks also passed. No live-camera result is
+claimed by this run.
+
+```sh
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q \
+  perception/tests/test_capture_preflight.py \
+  perception/tests/test_cross_view_object_consistency.py \
+  perception/tests/test_vop_plugin.py
+```
+
+### Physical acceptance sequence
+
 1. Bind the two selected color nodes by serial, give them distinct ROS topics,
    verify real capture frame stamps and establish a session-aware capture source.
    Stop and restart either source and verify that old-session messages are rejected.
