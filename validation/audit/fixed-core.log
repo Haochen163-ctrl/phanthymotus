@@ -1,0 +1,63 @@
+/usr/local/lib/python3.10/dist-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0 -- /venv/bin/python
+cachedir: .pytest_cache
+rootdir: /audit/agent-core
+configfile: pyproject.toml
+asyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 47 items
+
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_every_view_imports_and_lists_it
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_every_view_imports_and_lists_it PASSED [  2%]
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_it_claims_the_whole_control_family_and_nothing_else PASSED [  4%]
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_it_is_tried_before_the_catch_all_renderers
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_it_is_tried_before_the_catch_all_renderers PASSED [  6%]
+tests/test_benchmark_runner.py::test_a_real_robots_actuator_on_the_canvas_blocks_the_run PASSED [  8%]
+tests/test_benchmark_runner.py::test_a_real_robots_sensor_does_not_block_the_run PASSED [ 10%]
+tests/test_benchmark_runner.py::test_the_simulators_own_actuators_are_fine PASSED [ 12%]
+tests/test_benchmark_runner.py::test_agent_cores_own_pseudo_devices_never_block_a_run PASSED [ 14%]
+tests/test_benchmark_runner.py::test_a_perception_tool_does_not_block_a_run PASSED [ 17%]
+tests/test_benchmark_runner.py::test_an_undeclared_type_counts_as_acting PASSED [ 19%]
+tests/test_benchmark_runner.py::test_a_split_sensor_is_not_listed_as_something_that_moves PASSED [ 21%]
+tests/test_benchmark_runner.py::test_a_tool_with_no_declaration_anywhere_still_counts_as_acting PASSED [ 23%]
+tests/test_benchmark_runner.py::test_without_a_simulator_every_actuator_needs_confirming PASSED [ 25%]
+tests/test_benchmark_runner.py::test_claiming_is_atomic_so_two_requests_cannot_both_win PASSED [ 27%]
+tests/test_benchmark_runner.py::test_a_failed_start_gives_the_slot_back PASSED [ 29%]
+tests/test_benchmark_runner.py::test_handing_over_to_a_real_run_clears_the_claim PASSED [ 31%]
+tests/test_benchmark_runner.py::test_no_confirmation_means_no_run PASSED [ 34%]
+tests/test_benchmark_runner.py::test_a_confirmation_that_matches_lets_the_run_start PASSED [ 36%]
+tests/test_benchmark_runner.py::test_a_confirmation_for_a_different_set_is_refused PASSED [ 38%]
+tests/test_benchmark_runner.py::test_a_partial_confirmation_is_refused PASSED [ 40%]
+tests/test_benchmark_runner.py::test_an_empty_confirmation_list_does_not_authorise_real_devices PASSED [ 42%]
+tests/test_benchmark_runner.py::test_nothing_moves_so_nothing_is_asked PASSED [ 44%]
+tests/test_benchmark_runner.py::test_an_arrival_triggered_injection_waits_for_the_arrival PASSED [ 46%]
+tests/test_benchmark_runner.py::test_the_delay_is_counted_from_seeing_the_arrival_not_from_its_timestamp PASSED [ 48%]
+tests/test_benchmark_runner.py::test_an_injection_can_fire_after_the_nth_action_whatever_that_action_was PASSED [ 51%]
+tests/test_benchmark_runner.py::test_the_old_after_arrival_trigger_still_works PASSED [ 53%]
+tests/test_benchmark_runner.py::test_the_prompt_enters_as_a_user_message PASSED [ 55%]
+tests/test_benchmark_runner.py::test_the_injection_is_sent_even_when_the_world_finished_first PASSED [ 57%]
+tests/test_benchmark_runner.py::test_every_spoken_line_also_lands_in_the_world_log PASSED [ 59%]
+tests/test_benchmark_runner.py::test_a_failed_note_does_not_stop_the_run PASSED [ 61%]
+tests/test_benchmark_runner.py::test_a_case_that_names_no_map_leaves_the_world_where_it_is PASSED [ 63%]
+tests/test_benchmark_runner.py::test_the_run_ends_when_the_world_goes_quiet PASSED [ 65%]
+tests/test_benchmark_runner.py::test_a_run_is_not_declared_over_while_an_action_is_still_pending PASSED [ 68%]
+tests/test_benchmark_runner.py::test_the_run_records_when_the_user_spoke_and_when_it_interrupted PASSED [ 70%]
+tests/test_benchmark_runner.py::test_a_legacy_case_that_still_carries_a_map_is_honoured PASSED [ 72%]
+tests/test_benchmark_runner.py::test_the_score_is_stored_with_the_run PASSED [ 74%]
+tests/test_benchmark_runner.py::test_repeats_each_get_their_own_seed PASSED [ 76%]
+tests/test_benchmark_runner.py::test_the_background_route_is_closed_until_control_starts PASSED [ 78%]
+tests/test_benchmark_runner.py::test_running_a_case_before_control_starts_is_refused PASSED [ 80%]
+tests/test_benchmark_runner.py::test_the_gate_announces_itself PASSED    [ 82%]
+tests/test_benchmark_runner.py::test_simulator_world_merges_what_the_simulator_cannot_see PASSED [ 85%]
+tests/test_benchmark_runner.py::test_an_action_both_sides_saw_is_not_counted_twice PASSED [ 87%]
+tests/test_benchmark_runner.py::test_acp_posts_are_never_merged PASSED   [ 89%]
+tests/test_benchmark_runner.py::test_the_two_fact_clocks_are_put_on_one_base PASSED [ 91%]
+tests/test_benchmark_runner.py::test_an_unalignable_world_shifts_nothing PASSED [ 93%]
+tests/test_benchmark_runner.py::test_alignment_anchors_on_scenario_load_not_on_elapsed PASSED [ 95%]
+tests/test_benchmark_runner.py::test_a_run_started_before_any_conversation_backfills_its_session PASSED [ 97%]
+tests/test_benchmark_runner.py::test_a_finished_run_never_adopts_whatever_session_is_current PASSED [100%]
+
+==================== 47 passed, 6 subtests passed in 8.39s =====================

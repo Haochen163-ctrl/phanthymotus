@@ -1,0 +1,3 @@
+# Core failures
+Four original-version logs: main-core.log, pr424-core.log, pr392-core.log, integration-core.log. Each contains full assertion, source, stack and test name for all four registration subtests. Commands: core.sh. Environment: core-environment.txt.
+Historical fifth diagnostic: ../../tools/pr392/pytest-main-complete.log, test_repeats_each_get_their_own_seed, tests/test_benchmark_runner.py:510, TypeError indexing None returned by benchmark_store.get_run. Assertion: score_stdev is not None OR all case scores equal. Original full stack remains in that file. Current all four versions passed this exact test and full file. Cause unresolved; see README blocker.

@@ -1,0 +1,1781 @@
+TAP version 13
+# Subtest: 背景语音带上说话人、语种和情绪
+ok 1 - 背景语音带上说话人、语种和情绪
+  ---
+  duration_ms: 3.0408
+  type: 'test'
+  ...
+# Subtest: 背景语音没有附加字段时只有那句话
+ok 2 - 背景语音没有附加字段时只有那句话
+  ---
+  duration_ms: 0.4055
+  type: 'test'
+  ...
+# Subtest: 空的说话人字段不占一行日志的宽度
+ok 3 - 空的说话人字段不占一行日志的宽度
+  ---
+  duration_ms: 0.1979
+  type: 'test'
+  ...
+# Subtest: 背景语音和前台识别结果是两种行
+ok 4 - 背景语音和前台识别结果是两种行
+  ---
+  duration_ms: 0.6181
+  type: 'test'
+  ...
+# Subtest: 缺 payload 不抛
+ok 5 - 缺 payload 不抛
+  ---
+  duration_ms: 0.1688
+  type: 'test'
+  ...
+# Subtest: 未知类型回落到截断后的 JSON
+ok 6 - 未知类型回落到截断后的 JSON
+  ---
+  duration_ms: 0.5045
+  type: 'test'
+  ...
+# Subtest: 截断是从中间切的，两头都留着
+ok 7 - 截断是从中间切的，两头都留着
+  ---
+  duration_ms: 0.3841
+  type: 'test'
+  ...
+# Subtest: the marker is recognised
+ok 8 - the marker is recognised
+  ---
+  duration_ms: 1.3472
+  type: 'test'
+  ...
+# Subtest: real audio of the same length is not the marker
+ok 9 - real audio of the same length is not the marker
+  ---
+  duration_ms: 0.3713
+  type: 'test'
+  ...
+# Subtest: a normal TTS chunk is not the marker
+ok 10 - a normal TTS chunk is not the marker
+  ---
+  duration_ms: 0.2558
+  type: 'test'
+  ...
+# Subtest: a prefix or a longer frame carrying the same bytes is not the marker
+ok 11 - a prefix or a longer frame carrying the same bytes is not the marker
+  ---
+  duration_ms: 0.1763
+  type: 'test'
+  ...
+# Subtest: empty and missing buffers are safe
+ok 12 - empty and missing buffers are safe
+  ---
+  duration_ms: 0.172
+  type: 'test'
+  ...
+# [audio] play start { state: 'running', sampleRate: 48000, currentTime: 0 }
+# [audio] play start { state: 'running', sampleRate: 48000, currentTime: 0 }
+# [audio] play start { state: 'running', sampleRate: 48000, currentTime: 0 }
+# Subtest: a looping source starts inside the gesture and keeps the output rendering
+ok 13 - a looping source starts inside the gesture and keeps the output rendering
+  ---
+  duration_ms: 2.9073
+  type: 'test'
+  ...
+# Subtest: the keep-alive stops when playback is paused
+ok 14 - the keep-alive stops when playback is paused
+  ---
+  duration_ms: 0.821
+  type: 'test'
+  ...
+# Subtest: the context is resumed as well
+ok 15 - the context is resumed as well
+  ---
+  duration_ms: 0.3706
+  type: 'test'
+  ...
+# Subtest: 查询串里的 token 被收下，并从地址栏抹掉
+ok 16 - 查询串里的 token 被收下，并从地址栏抹掉
+  ---
+  duration_ms: 3.5079
+  type: 'test'
+  ...
+# Subtest: 抹掉走 replaceState —— 不能给这个 token 留一条历史记录
+ok 17 - 抹掉走 replaceState —— 不能给这个 token 留一条历史记录
+  ---
+  duration_ms: 0.5226
+  type: 'test'
+  ...
+# Subtest: 只删 token，同行的其它参数留着
+ok 18 - 只删 token，同行的其它参数留着
+  ---
+  duration_ms: 0.4342
+  type: 'test'
+  ...
+# Subtest: fragment 形式也认 —— 有些扫码器会把查询串洗掉
+ok 19 - fragment 形式也认 —— 有些扫码器会把查询串洗掉
+  ---
+  duration_ms: 0.267
+  type: 'test'
+  ...
+# Subtest: token 里的特殊字符按百分号编码还原
+ok 20 - token 里的特殊字符按百分号编码还原
+  ---
+  duration_ms: 0.7579
+  type: 'test'
+  ...
+# Subtest: 没有 token 时什么都不做 —— 不清掉已经存着的那个
+ok 21 - 没有 token 时什么都不做 —— 不清掉已经存着的那个
+  ---
+  duration_ms: 0.2938
+  type: 'test'
+  ...
+# Subtest: URL 里的 token 覆盖旧的 —— 换了机器扫码要能顶掉上一台的
+ok 22 - URL 里的 token 覆盖旧的 —— 换了机器扫码要能顶掉上一台的
+  ---
+  duration_ms: 0.217
+  type: 'test'
+  ...
+# Subtest: clearToken 之后确实没有了
+ok 23 - clearToken 之后确实没有了
+  ---
+  duration_ms: 0.5129
+  type: 'test'
+  ...
+# Subtest: 依赖齐了就没有任何一条拦路的
+ok 24 - 依赖齐了就没有任何一条拦路的
+  ---
+  duration_ms: 3.0224
+  type: 'test'
+  ...
+# Subtest: 缺驱动排在缺地图前面 —— 顺序就是修复顺序
+ok 25 - 缺驱动排在缺地图前面 —— 顺序就是修复顺序
+  ---
+  duration_ms: 0.7441
+  type: 'test'
+  ...
+# Subtest: 缺什么就说是什么名字，不是说「依赖不全」
+ok 26 - 缺什么就说是什么名字，不是说「依赖不全」
+  ---
+  duration_ms: 0.2187
+  type: 'test'
+  ...
+# Subtest: 用例本身写坏了和缺东西是两回事，分开说
+ok 27 - 用例本身写坏了和缺东西是两回事，分开说
+  ---
+  duration_ms: 0.3825
+  type: 'test'
+  ...
+# Subtest: 问不到仿真器不说成「缺地图」
+ok 28 - 问不到仿真器不说成「缺地图」
+  ---
+  duration_ms: 0.3736
+  type: 'test'
+  ...
+# Subtest: 名字里的尖括号不会变成标签
+ok 29 - 名字里的尖括号不会变成标签
+  ---
+  duration_ms: 0.3402
+  type: 'test'
+  ...
+# Subtest: 画布上有真设备时，说清楚是哪台的哪张卡
+ok 30 - 画布上有真设备时，说清楚是哪台的哪张卡
+  ---
+  duration_ms: 0.4054
+  type: 'test'
+  ...
+# Subtest: 多张真卡片都点出来，不是只说第一张
+ok 31 - 多张真卡片都点出来，不是只说第一张
+  ---
+  duration_ms: 0.3397
+  type: 'test'
+  ...
+# Subtest: 画布上有真设备时，挑用例之前就提示
+ok 32 - 画布上有真设备时，挑用例之前就提示
+  ---
+  duration_ms: 0.514
+  type: 'test'
+  ...
+# Subtest: 纯仿真的画布不挂这条提示
+ok 33 - 纯仿真的画布不挂这条提示
+  ---
+  duration_ms: 0.6871
+  type: 'test'
+  ...
+# Subtest: 确认清单里的身份用 mcpId，不用设备名
+ok 34 - 确认清单里的身份用 mcpId，不用设备名
+  ---
+  duration_ms: 0.2372
+  type: 'test'
+  ...
+# Subtest: 开场指令和每一条插话都念出来
+ok 35 - 开场指令和每一条插话都念出来
+  ---
+  duration_ms: 0.4492
+  type: 'test'
+  ...
+# Subtest: 没有插话的用例只念开场那一句
+ok 36 - 没有插话的用例只念开场那一句
+  ---
+  duration_ms: 0.1097
+  type: 'test'
+  ...
+# Subtest: 读不到用例就给空清单，不编一句出来
+ok 37 - 读不到用例就给空清单，不编一句出来
+  ---
+  duration_ms: 0.0637
+  type: 'test'
+  ...
+# Subtest: 画布在确认之后变了，说的是重新确认而不是报错
+ok 38 - 画布在确认之后变了，说的是重新确认而不是报错
+  ---
+  duration_ms: 0.239
+  type: 'test'
+  ...
+# Subtest: 纯文本的拒绝理由原样说出来
+ok 39 - 纯文本的拒绝理由原样说出来
+  ---
+  duration_ms: 0.1295
+  type: 'test'
+  ...
+# Subtest: 结构化的理由不会退化成 [object Object]
+ok 40 - 结构化的理由不会退化成 [object Object]
+  ---
+  duration_ms: 0.0747
+  type: 'test'
+  ...
+# Subtest: 一条插话只留一个触发方式
+ok 41 - 一条插话只留一个触发方式
+  ---
+  duration_ms: 0.2508
+  type: 'test'
+  ...
+# Subtest: 第 0 个动作不存在，按第 1 个算
+ok 42 - 第 0 个动作不存在，按第 1 个算
+  ---
+  duration_ms: 0.0788
+  type: 'test'
+  ...
+# Subtest: 插话的延时空着按 0 算，不是 NaN
+ok 43 - 插话的延时空着按 0 算，不是 NaN
+  ---
+  duration_ms: 0.0987
+  type: 'test'
+  ...
+# Subtest: 每一段静默都画出来，不只是最长的那段
+ok 44 - 每一段静默都画出来，不只是最长的那段
+  ---
+  duration_ms: 0.2499
+  type: 'test'
+  ...
+# Subtest: 长静默和短停顿画得不一样
+ok 45 - 长静默和短停顿画得不一样
+  ---
+  duration_ms: 0.1174
+  type: 'test'
+  ...
+# Subtest: 1.5 秒以下当作连续
+ok 46 - 1.5 秒以下当作连续
+  ---
+  duration_ms: 0.084
+  type: 'test'
+  ...
+# Subtest: 时间不详的行不参与静默计算
+ok 47 - 时间不详的行不参与静默计算
+  ---
+  duration_ms: 0.0963
+  type: 'test'
+  ...
+# Subtest: 第一条事件前面不算静默
+ok 48 - 第一条事件前面不算静默
+  ---
+  duration_ms: 0.0518
+  type: 'test'
+  ...
+# Subtest: 一次 repeat 都还没跑完，也要显示它在跑
+ok 49 - 一次 repeat 都还没跑完，也要显示它在跑
+  ---
+  duration_ms: 0.1139
+  type: 'test'
+  ...
+# Subtest: 空闲且没有结果时才说没有跑动
+ok 50 - 空闲且没有结果时才说没有跑动
+  ---
+  duration_ms: 0.0979
+  type: 'test'
+  ...
+# Subtest: 跑完了还留在面板上，不立刻清空
+ok 51 - 跑完了还留在面板上，不立刻清空
+  ---
+  duration_ms: 0.0779
+  type: 'test'
+  ...
+# Subtest: 排队中的 repeat 不算已完成
+ok 52 - 排队中的 repeat 不算已完成
+  ---
+  duration_ms: 0.0543
+  type: 'test'
+  ...
+# Subtest: 两侧按时间合成一条流
+ok 53 - 两侧按时间合成一条流
+  ---
+  duration_ms: 0.5069
+  type: 'test'
+  ...
+# Subtest: 同一秒里各自原有的先后不被打乱
+ok 54 - 同一秒里各自原有的先后不被打乱
+  ---
+  duration_ms: 0.2482
+  type: 'test'
+  ...
+# Subtest: 时间不详的条目不跨侧去借时刻
+ok 55 - 时间不详的条目不跨侧去借时刻
+  ---
+  duration_ms: 0.136
+  type: 'test'
+  ...
+# Subtest: 时间不详的条目跟着**自己这一侧**的上一条
+ok 56 - 时间不详的条目跟着**自己这一侧**的上一条
+  ---
+  duration_ms: 0.1447
+  type: 'test'
+  ...
+# Subtest: 调用自带的时刻优先于所属轮次的时刻
+ok 57 - 调用自带的时刻优先于所属轮次的时刻
+  ---
+  duration_ms: 0.1412
+  type: 'test'
+  ...
+# Subtest: 不显著时不给方向
+ok 58 - 不显著时不给方向
+  ---
+  duration_ms: 0.2918
+  type: 'test'
+  ...
+# Subtest: 不显著时也不着色
+ok 59 - 不显著时也不着色
+  ---
+  duration_ms: 0.1387
+  type: 'test'
+  ...
+# Subtest: 显著变好才说更好，并且带上样本量
+ok 60 - 显著变好才说更好，并且带上样本量
+  ---
+  duration_ms: 0.1227
+  type: 'test'
+  ...
+# Subtest: 样本不够时把理由说出来，不是静默省略
+ok 61 - 样本不够时把理由说出来，不是静默省略
+  ---
+  duration_ms: 0.1095
+  type: 'test'
+  ...
+# Subtest: 每一项都说清楚是算出来的还是判出来的
+ok 62 - 每一项都说清楚是算出来的还是判出来的
+  ---
+  duration_ms: 0.2613
+  type: 'test'
+  ...
+# Subtest: 判不了既不是通过也不是失败
+ok 63 - 判不了既不是通过也不是失败
+  ---
+  duration_ms: 0.0905
+  type: 'test'
+  ...
+# Subtest: 参考流程逐步展开，偏离的那步标出来
+ok 64 - 参考流程逐步展开，偏离的那步标出来
+  ---
+  duration_ms: 0.1253
+  type: 'test'
+  ...
+# Subtest: 一条要求都没判不了的原则，分数写「判不了」而不是 0
+ok 65 - 一条要求都没判不了的原则，分数写「判不了」而不是 0
+  ---
+  duration_ms: 0.3502
+  type: 'test'
+  ...
+# Subtest: 原则分按权重算，和后端一致
+ok 66 - 原则分按权重算，和后端一致
+  ---
+  duration_ms: 0.1952
+  type: 'test'
+  ...
+# Subtest: 指标用人能读的名字，不是原始键名
+ok 67 - 指标用人能读的名字，不是原始键名
+  ---
+  duration_ms: 0.2979
+  type: 'test'
+  ...
+# Subtest: 带单位的指标把单位显示出来
+ok 68 - 带单位的指标把单位显示出来
+  ---
+  duration_ms: 0.243
+  type: 'test'
+  ...
+# Subtest: 老记录没有 results 时退回原来那行，不是空白
+ok 69 - 老记录没有 results 时退回原来那行，不是空白
+  ---
+  duration_ms: 0.1076
+  type: 'test'
+  ...
+# Subtest: 没算成的那一项不许写「算出来的」
+ok 70 - 没算成的那一项不许写「算出来的」
+  ---
+  duration_ms: 0.1074
+  type: 'test'
+  ...
+# Subtest: 比例型显示分数本身，不是对勾
+ok 71 - 比例型显示分数本身，不是对勾
+  ---
+  duration_ms: 0.1336
+  type: 'test'
+  ...
+# Subtest: 判定排成表：结论、项目、来源、权重各占一列
+ok 72 - 判定排成表：结论、项目、来源、权重各占一列
+  ---
+  duration_ms: 0.2035
+  type: 'test'
+  ...
+# Subtest: 刷新同一条运行，tab 停在原处
+ok 73 - 刷新同一条运行，tab 停在原处
+  ---
+  duration_ms: 0.1034
+  type: 'test'
+  ...
+# Subtest: 换一条运行看，从打分细节开始
+ok 74 - 换一条运行看，从打分细节开始
+  ---
+  duration_ms: 0.0558
+  type: 'test'
+  ...
+# Subtest: 关掉之后重新打开也从打分细节开始
+ok 75 - 关掉之后重新打开也从打分细节开始
+  ---
+  duration_ms: 0.0933
+  type: 'test'
+  ...
+# Subtest: a saved device becomes an exact constraint, not a preference
+ok 76 - a saved device becomes an exact constraint, not a preference
+  ---
+  duration_ms: 5.9366
+  type: 'test'
+  ...
+# Subtest: no saved device keeps the browser default
+ok 77 - no saved device keeps the browser default
+  ---
+  duration_ms: 1.0136
+  type: 'test'
+  ...
+# Subtest: the mic constraint keeps its processing switches alongside the device
+ok 78 - the mic constraint keeps its processing switches alongside the device
+  ---
+  duration_ms: 0.2859
+  type: 'test'
+  ...
+# Subtest: the camera card passes its device, fps and width — all three were dropped
+ok 79 - the camera card passes its device, fps and width — all three were dropped
+  ---
+  duration_ms: 0.3318
+  type: 'test'
+  ...
+# Subtest: unset camera numbers are left out so the streamer defaults apply
+ok 80 - unset camera numbers are left out so the streamer defaults apply
+  ---
+  duration_ms: 0.3867
+  type: 'test'
+  ...
+# Subtest: the config is read per instance and bypasses the HTTP cache
+ok 81 - the config is read per instance and bypasses the HTTP cache
+  ---
+  duration_ms: 0.6504
+  type: 'test'
+  ...
+# Subtest: nothing saved reads as an empty config
+ok 82 - nothing saved reads as an empty config
+  ---
+  duration_ms: 0.3838
+  type: 'test'
+  ...
+# Subtest: a failed read is an error, never "no device chosen"
+ok 83 - a failed read is an error, never "no device chosen"
+  ---
+  duration_ms: 1.4625
+  type: 'test'
+  ...
+# Subtest: a chosen device that is gone asks for it to be re-picked
+ok 84 - a chosen device that is gone asks for it to be re-picked
+  ---
+  duration_ms: 0.5854
+  type: 'test'
+  ...
+# Subtest: permission, absence and a busy device are told apart
+ok 85 - permission, absence and a busy device are told apart
+  ---
+  duration_ms: 0.3415
+  type: 'test'
+  ...
+# [mic-stream] Failed to start: Error: 读取 remote_mic 配置失败（HTTP 401）
+#     at file:///D:/phanthymotus-driver/.worktrees/core-integration-424-392/validation/audit/snapshots/pr424/agent-core/web/js/browser-source.test.mjs:253:11
+#     at _start (file:///D:/phanthymotus-driver/.worktrees/core-integration-424-392/validation/audit/snapshots/pr424/agent-core/web/js/mic-stream.js:95:38)
+#     at Module.startMicStream (file:///D:/phanthymotus-driver/.worktrees/core-integration-424-392/validation/audit/snapshots/pr424/agent-core/web/js/mic-stream.js:54:15)
+#     at TestContext.<anonymous> (file:///D:/phanthymotus-driver/.worktrees/core-integration-424-392/validation/audit/snapshots/pr424/agent-core/web/js/browser-source.test.mjs:252:19)
+#     at Test.runInAsyncScope (node:async_hooks:227:14)
+#     at Test.run (node:internal/test_runner/test:1402:25)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+# [mic-stream] Failed to start: Error [OverconstrainedError]: OverconstrainedError
+#     at named (file:///D:/phanthymotus-driver/.worktrees/core-integration-424-392/validation/audit/snapshots/pr424/agent-core/web/js/browser-source.test.mjs:188:50)
+#     at TestContext.<anonymous> (file:///D:/phanthymotus-driver/.worktrees/core-integration-424-392/validation/audit/snapshots/pr424/agent-core/web/js/browser-source.test.mjs:263:32)
+#     at async Test.run (node:internal/test_runner/test:1409:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+# [mic] capturing: Mic B (selected device)
+# Subtest: the saved device reaches getUserMedia
+ok 86 - the saved device reaches getUserMedia
+  ---
+  duration_ms: 8.8675
+  type: 'test'
+  ...
+# [mic] capturing: Mic B (browser default)
+# Subtest: two starts at once open one stream, not two
+ok 87 - two starts at once open one stream, not two
+  ---
+  duration_ms: 4.2219
+  type: 'test'
+  ...
+# Subtest: a stop during getUserMedia cancels the start and releases the device
+ok 88 - a stop during getUserMedia cancels the start and releases the device
+  ---
+  duration_ms: 3.7568
+  type: 'test'
+  ...
+# Subtest: a stop while the config is still being read cancels before any device opens
+ok 89 - a stop while the config is still being read cancels before any device opens
+  ---
+  duration_ms: 0.3611
+  type: 'test'
+  ...
+# Subtest: a config read failure does not open the default microphone
+ok 90 - a config read failure does not open the default microphone
+  ---
+  duration_ms: 0.9035
+  type: 'test'
+  ...
+# Subtest: a device that is gone fails loudly instead of falling back
+ok 91 - a device that is gone fails loudly instead of falling back
+  ---
+  duration_ms: 3.8554
+  type: 'test'
+  ...
+# [mic] capturing: B (selected device)
+# [mic] capturing: C (selected device)
+# Subtest: stop, change the device, start again: the new device is used
+ok 92 - stop, change the device, start again: the new device is used
+  ---
+  duration_ms: 9.1492
+  type: 'test'
+  ...
+# [mic] capturing: Mic B (browser default)
+# Subtest: a running stream still converts 48 kHz to 16 kHz Int16 and sends it
+ok 93 - a running stream still converts 48 kHz to 16 kHz Int16 and sends it
+  ---
+  duration_ms: 3.3282
+  type: 'test'
+  ...
+# [mic] capturing: Mic B (browser default)
+# Subtest: a mic started without a gesture says so, and the first click unlocks it
+ok 94 - a mic started without a gesture says so, and the first click unlocks it
+  ---
+  duration_ms: 3.3888
+  type: 'test'
+  ...
+# [mic] capturing: Mic B (browser default)
+# Subtest: a mic started by a click is not reported as suspended
+ok 95 - a mic started by a click is not reported as suspended
+  ---
+  duration_ms: 4.6319
+  type: 'test'
+  ...
+# [mic] capturing: Mic B (browser default)
+# Subtest: stop releases the track, the audio context and the socket
+ok 96 - stop releases the track, the audio context and the socket
+  ---
+  duration_ms: 3.3118
+  type: 'test'
+  ...
+# Subtest: the legacy toggle still stops a start that is in flight
+ok 97 - the legacy toggle still stops a start that is in flight
+  ---
+  duration_ms: 0.4581
+  type: 'test'
+  ...
+# [camera] capturing: Cam B (selected device)
+# Subtest: the camera card's device reaches getUserMedia, and its width sizes the frame
+ok 98 - the camera card's device reaches getUserMedia, and its width sizes the frame
+  ---
+  duration_ms: 4.0042
+  type: 'test'
+  ...
+# Subtest: a camera stop during getUserMedia cancels the start and releases the device
+ok 99 - a camera stop during getUserMedia cancels the start and releases the device
+  ---
+  duration_ms: 3.6767
+  type: 'test'
+  ...
+# Subtest: the default frame rate matches what the pose card expects
+ok 100 - the default frame rate matches what the pose card expects
+  ---
+  duration_ms: 1.5411
+  type: 'test'
+  ...
+# Subtest: the frame rate is clamped to what a browser can sustain
+ok 101 - the frame rate is clamped to what a browser can sustain
+  ---
+  duration_ms: 0.4616
+  type: 'test'
+  ...
+# Subtest: a missing or unusable frame rate falls back to the default
+ok 102 - a missing or unusable frame rate falls back to the default
+  ---
+  duration_ms: 0.5129
+  type: 'test'
+  ...
+# Subtest: capture preserves the camera aspect ratio rather than forcing 4:3
+ok 103 - capture preserves the camera aspect ratio rather than forcing 4:3
+  ---
+  duration_ms: 0.4468
+  type: 'test'
+  ...
+# Subtest: capture dimensions are even, which JPEG chroma subsampling wants
+ok 104 - capture dimensions are even, which JPEG chroma subsampling wants
+  ---
+  duration_ms: 0.3604
+  type: 'test'
+  ...
+# Subtest: a camera that reports no dimensions yet gets the defaults
+ok 105 - a camera that reports no dimensions yet gets the defaults
+  ---
+  duration_ms: 1.4995
+  type: 'test'
+  ...
+# Subtest: the long edge is what gets scaled, whichever it is
+ok 106 - the long edge is what gets scaled, whichever it is
+  ---
+  duration_ms: 0.3192
+  type: 'test'
+  ...
+# Subtest: the achieved rate is zero while nothing is streaming
+ok 107 - the achieved rate is zero while nothing is streaming
+  ---
+  duration_ms: 0.1755
+  type: 'test'
+  ...
+# Subtest: cancel leaves the shared layout untouched and does not claim the edit lock
+ok 108 - cancel leaves the shared layout untouched and does not claim the edit lock
+  ---
+  duration_ms: 4.1534
+  type: 'test'
+  ...
+# Subtest: clear saves one empty layout, removes all cards and stops browser sources
+ok 109 - clear saves one empty layout, removes all cards and stops browser sources
+  ---
+  duration_ms: 2.6514
+  type: 'test'
+  ...
+# Subtest: unknown or running project state refuses to clear before confirmation
+ok 110 - unknown or running project state refuses to clear before confirmation
+  ---
+  duration_ms: 3.1389
+  type: 'test'
+  ...
+# Subtest: another editor prevents deletion
+ok 111 - another editor prevents deletion
+  ---
+  duration_ms: 3.1348
+  type: 'test'
+  ...
+# Subtest: a failed layout write keeps the cards visible and reports an uncertain result
+ok 112 - a failed layout write keeps the cards visible and reports an uncertain result
+  ---
+  duration_ms: 3.1033
+  type: 'test'
+  ...
+# Subtest: clear waits for a previous autosave before writing the empty layout
+ok 113 - clear waits for a previous autosave before writing the empty layout
+  ---
+  duration_ms: 10.7428
+  type: 'test'
+  ...
+# Subtest: a project that starts during clear preparation prevents the layout write
+ok 114 - a project that starts during clear preparation prevents the layout write
+  ---
+  duration_ms: 2.2078
+  type: 'test'
+  ...
+# Subtest: a write that times out but did land is reported as cleared and stops browser sources
+ok 115 - a write that times out but did land is reported as cleared and stops browser sources
+  ---
+  duration_ms: 2.0556
+  type: 'test'
+  ...
+# Subtest: a 403 reloads once and says the edit lock was lost, not the network
+ok 116 - a 403 reloads once and says the edit lock was lost, not the network
+  ---
+  duration_ms: 1.9334
+  type: 'test'
+  ...
+# Subtest: a pending autosave is flushed, not dropped, when the clear is then aborted
+ok 117 - a pending autosave is flushed, not dropped, when the clear is then aborted
+  ---
+  duration_ms: 2.1309
+  type: 'test'
+  ...
+# Subtest: saves attempted during the clear are replayed once it ends
+ok 118 - saves attempted during the clear are replayed once it ends
+  ---
+  duration_ms: 1.8492
+  type: 'test'
+  ...
+# Subtest: a reload during the clear wait aborts instead of wiping the new layout
+ok 119 - a reload during the clear wait aborts instead of wiping the new layout
+  ---
+  duration_ms: 1.4234
+  type: 'test'
+  ...
+# Subtest: the clear button is disabled while read-only or running
+ok 120 - the clear button is disabled while read-only or running
+  ---
+  duration_ms: 3.9331
+  type: 'test'
+  ...
+# Subtest: a reply arrives as MCP text content and is parsed
+ok 121 - a reply arrives as MCP text content and is parsed
+  ---
+  duration_ms: 2.2419
+  type: 'test'
+  ...
+# Subtest: text that is not JSON becomes the message, not an exception
+ok 122 - text that is not JSON becomes the message, not an exception
+  ---
+  duration_ms: 1.5942
+  type: 'test'
+  ...
+# Subtest: the current pick survives new choices only while it is still offered
+ok 123 - the current pick survives new choices only while it is still offered
+  ---
+  duration_ms: 0.3626
+  type: 'test'
+  ...
+# Subtest: a failed call shows its reason under the field that was asked about
+ok 124 - a failed call shows its reason under the field that was asked about
+  ---
+  duration_ms: 0.2396
+  type: 'test'
+  ...
+# Subtest: configuration update refetches every matching instance, updates ports and saves topics
+ok 125 - configuration update refetches every matching instance, updates ports and saves topics
+  ---
+  duration_ms: 9.5968
+  type: 'test'
+  ...
+# Subtest: older in-flight info cannot overwrite a post-config refresh
+ok 126 - older in-flight info cannot overwrite a post-config refresh
+  ---
+  duration_ms: 4.93
+  type: 'test'
+  ...
+# Subtest: failed info refresh preserves previously verified topics and names
+ok 127 - failed info refresh preserves previously verified topics and names
+  ---
+  duration_ms: 3.2277
+  type: 'test'
+  ...
+# Subtest: state-only info preserves output bindings without marking static topics as verified
+ok 128 - state-only info preserves output bindings without marking static topics as verified
+  ---
+  duration_ms: 3.3255
+  type: 'test'
+  ...
+# Subtest: metadata poll cannot undo config-dependent info topics or downstream bindings
+ok 129 - metadata poll cannot undo config-dependent info topics or downstream bindings
+  ---
+  duration_ms: 4.3658
+  type: 'test'
+  ...
+# Subtest: explicit empty outputs clear bindings and stay empty through metadata polling
+ok 130 - explicit empty outputs clear bindings and stay empty through metadata polling
+  ---
+  duration_ms: 3.4468
+  type: 'test'
+  ...
+# Subtest: unverified static declarations still follow the metadata poll
+ok 131 - unverified static declarations still follow the metadata poll
+  ---
+  duration_ms: 3.0292
+  type: 'test'
+  ...
+# Subtest: state-only info allows a successful retry for the same input without force
+ok 132 - state-only info allows a successful retry for the same input without force
+  ---
+  duration_ms: 3.2302
+  type: 'test'
+  ...
+# Subtest: actual renderer removes ports for an explicit empty output and updates format-only geometry
+ok 133 - actual renderer removes ports for an explicit empty output and updates format-only geometry
+  ---
+  duration_ms: 10.1125
+  type: 'test'
+  ...
+# Subtest: explicit empty outputs survive save/reload with state-only info
+ok 134 - explicit empty outputs survive save/reload with state-only info
+  ---
+  duration_ms: 6.4235
+  type: 'test'
+  ...
+# Subtest: explicit empty outputs survive save/reload with offline driver
+ok 135 - explicit empty outputs survive save/reload with offline driver
+  ---
+  duration_ms: 4.8873
+  type: 'test'
+  ...
+# Subtest: format-only outputs remain authoritative when metadata forces a card rebuild
+ok 136 - format-only outputs remain authoritative when metadata forces a card rebuild
+  ---
+  duration_ms: 4.4988
+  type: 'test'
+  ...
+# Subtest: legacy empty layouts without provenance still initialize from static declarations
+ok 137 - legacy empty layouts without provenance still initialize from static declarations
+  ---
+  duration_ms: 4.6104
+  type: 'test'
+  ...
+# Subtest: restored processors revalidate saved output provenance once per page
+ok 138 - restored processors revalidate saved output provenance once per page
+  ---
+  duration_ms: 18.1523
+  type: 'test'
+  ...
+# Subtest: 零值在有符号量程里画不出条
+ok 139 - 零值在有符号量程里画不出条
+  ---
+  duration_ms: 1.8828
+  type: 'test'
+  ...
+# Subtest: 正值从零位向右
+ok 140 - 正值从零位向右
+  ---
+  duration_ms: 0.75
+  type: 'test'
+  ...
+# Subtest: 负值从零位向左，长度相同
+ok 141 - 负值从零位向左，长度相同
+  ---
+  duration_ms: 0.4365
+  type: 'test'
+  ...
+# Subtest: 量程不含负数时零位就在左端
+ok 142 - 量程不含负数时零位就在左端
+  ---
+  duration_ms: 0.2459
+  type: 'test'
+  ...
+# Subtest: 没有量程时不画条，但会说明是没量程而不是零
+ok 143 - 没有量程时不画条，但会说明是没量程而不是零
+  ---
+  duration_ms: 0.4232
+  type: 'test'
+  ...
+# Subtest: 真的是零时不要谎称没量程
+ok 144 - 真的是零时不要谎称没量程
+  ---
+  duration_ms: 0.3977
+  type: 'test'
+  ...
+# Subtest: point-cloud details hand binary frames to the point-cloud renderer, not the JSON log
+ok 145 - point-cloud details hand binary frames to the point-cloud renderer, not the JSON log
+  ---
+  duration_ms: 9.2492
+  type: 'test'
+  ...
+# Subtest: the renderer is mounted with the owning device, so per-device settings apply
+ok 146 - the renderer is mounted with the owning device, so per-device settings apply
+  ---
+  duration_ms: 3.813
+  type: 'test'
+  ...
+# Subtest: mapping topics get the mapping renderer, as on the monitor page
+ok 147 - mapping topics get the mapping renderer, as on the monitor page
+  ---
+  duration_ms: 3.4519
+  type: 'test'
+  ...
+# Subtest: the monitor page and the detail panel share one renderer list
+ok 148 - the monitor page and the detail panel share one renderer list
+  ---
+  duration_ms: 2.7723
+  type: 'test'
+  ...
+# Subtest: switching and closing point-cloud details release the old renderer and subscription
+ok 149 - switching and closing point-cloud details release the old renderer and subscription
+  ---
+  duration_ms: 3.5845
+  type: 'test'
+  ...
+# Subtest: unrecognized sensor formats still use the activity renderer
+ok 150 - unrecognized sensor formats still use the activity renderer
+  ---
+  duration_ms: 4.3351
+  type: 'test'
+  ...
+# Subtest: a field holding a JSON string is decoded into the value it encodes
+ok 151 - a field holding a JSON string is decoded into the value it encodes
+  ---
+  duration_ms: 4.6922
+  type: 'test'
+  ...
+# Subtest: escaped non-ASCII comes back as the characters it stands for
+ok 152 - escaped non-ASCII comes back as the characters it stands for
+  ---
+  duration_ms: 0.3445
+  type: 'test'
+  ...
+# Subtest: values that merely look convertible are left alone
+ok 153 - values that merely look convertible are left alone
+  ---
+  duration_ms: 0.1966
+  type: 'test'
+  ...
+# Subtest: structural depth does not consume the unwrapping budget
+ok 154 - structural depth does not consume the unwrapping budget
+  ---
+  duration_ms: 0.5443
+  type: 'test'
+  ...
+# Subtest: a chain of strings encoding strings still terminates
+ok 155 - a chain of strings encoding strings still terminates
+  ---
+  duration_ms: 0.4833
+  type: 'test'
+  ...
+# Subtest: malformed JSON stays as the text that was actually published
+ok 156 - malformed JSON stays as the text that was actually published
+  ---
+  duration_ms: 0.1537
+  type: 'test'
+  ...
+# Subtest: arrays and nested objects are walked too
+ok 157 - arrays and nested objects are walked too
+  ---
+  duration_ms: 0.2221
+  type: 'test'
+  ...
+# Subtest: plainValue renders decoded data without quotes or escapes
+ok 158 - plainValue renders decoded data without quotes or escapes
+  ---
+  duration_ms: 0.2496
+  type: 'test'
+  ...
+# Subtest: escapeHtml neutralises publisher-controlled markup
+ok 159 - escapeHtml neutralises publisher-controlled markup
+  ---
+  duration_ms: 0.5207
+  type: 'test'
+  ...
+# Subtest: compressed PNG and JPEG streams select the camera renderer
+ok 160 - compressed PNG and JPEG streams select the camera renderer
+  ---
+  duration_ms: 1.1862
+  type: 'test'
+  ...
+# Subtest: the latest panel removes children of replaced parents and retains unrelated fields
+ok 161 - the latest panel removes children of replaced parents and retains unrelated fields
+  ---
+  duration_ms: 1.6929
+  type: 'test'
+  ...
+# Subtest: parent representation changes clear old scalar, array and empty-object cells
+ok 162 - parent representation changes clear old scalar, array and empty-object cells
+  ---
+  duration_ms: 0.8525
+  type: 'test'
+  ...
+# Subtest: the renderer claims sensor/pose2d and nothing else
+ok 163 - the renderer claims sensor/pose2d and nothing else
+  ---
+  duration_ms: 1.5434
+  type: 'test'
+  ...
+# Subtest: the bone table is the 19 COCO edges and references real joints
+ok 164 - the bone table is the 19 COCO edges and references real joints
+  ---
+  duration_ms: 0.4564
+  type: 'test'
+  ...
+# Subtest: a pose payload is normalised into persons with keypoint objects
+ok 165 - a pose payload is normalised into persons with keypoint objects
+  ---
+  duration_ms: 1.5167
+  type: 'test'
+  ...
+# Subtest: an empty frame is a frame, not a parse failure
+ok 166 - an empty frame is a frame, not a parse failure
+  ---
+  duration_ms: 0.2643
+  type: 'test'
+  ...
+# Subtest: a message that is not a pose payload is refused
+ok 167 - a message that is not a pose payload is refused
+  ---
+  duration_ms: 0.2048
+  type: 'test'
+  ...
+# Subtest: a compact payload without visibilities counts as fully visible
+ok 168 - a compact payload without visibilities counts as fully visible
+  ---
+  duration_ms: 0.1955
+  type: 'test'
+  ...
+# Subtest: a payload carrying its own skeleton overrides the built-in table
+ok 169 - a payload carrying its own skeleton overrides the built-in table
+  ---
+  duration_ms: 0.1794
+  type: 'test'
+  ...
+# Subtest: an absent skeleton falls back to the built-in table
+ok 170 - an absent skeleton falls back to the built-in table
+  ---
+  duration_ms: 1.4258
+  type: 'test'
+  ...
+# Subtest: a frame with no image_size falls back to the extent of its contents
+ok 171 - a frame with no image_size falls back to the extent of its contents
+  ---
+  duration_ms: 0.4165
+  type: 'test'
+  ...
+# Subtest: a frame with neither a size nor any content has no size to invent
+ok 172 - a frame with neither a size nor any content has no size to invent
+  ---
+  duration_ms: 0.3545
+  type: 'test'
+  ...
+# Subtest: the source frame is letterboxed, not stretched
+ok 173 - the source frame is letterboxed, not stretched
+  ---
+  duration_ms: 0.3362
+  type: 'test'
+  ...
+# Subtest: a centre pixel maps to the centre of the canvas
+ok 174 - a centre pixel maps to the centre of the canvas
+  ---
+  duration_ms: 0.1658
+  type: 'test'
+  ...
+# Subtest: an unusable size or canvas yields no transform rather than NaN
+ok 175 - an unusable size or canvas yields no transform rather than NaN
+  ---
+  duration_ms: 0.2079
+  type: 'test'
+  ...
+# Subtest: only bones with both ends visible are drawn
+ok 176 - only bones with both ends visible are drawn
+  ---
+  duration_ms: 0.3467
+  type: 'test'
+  ...
+# Subtest: invisible joints are skipped rather than drawn at the origin
+ok 177 - invisible joints are skipped rather than drawn at the origin
+  ---
+  duration_ms: 0.3246
+  type: 'test'
+  ...
+# Subtest: raising the threshold drops joints the model was unsure about
+ok 178 - raising the threshold drops joints the model was unsure about
+  ---
+  duration_ms: 0.2805
+  type: 'test'
+  ...
+# Subtest: a bone index outside the keypoint list is skipped, not fatal
+ok 179 - a bone index outside the keypoint list is skipped, not fatal
+  ---
+  duration_ms: 0.303
+  type: 'test'
+  ...
+# Subtest: non-finite coordinates are skipped
+ok 180 - non-finite coordinates are skipped
+  ---
+  duration_ms: 0.3511
+  type: 'test'
+  ...
+# Subtest: two tracks get two colours and keep them
+ok 181 - two tracks get two colours and keep them
+  ---
+  duration_ms: 0.3119
+  type: 'test'
+  ...
+# Subtest: a person on the ground is drawn in the alert colour whatever their id
+ok 182 - a person on the ground is drawn in the alert colour whatever their id
+  ---
+  duration_ms: 0.1298
+  type: 'test'
+  ...
+# Subtest: an id that is not a number still picks a colour
+ok 183 - an id that is not a number still picks a colour
+  ---
+  duration_ms: 0.0652
+  type: 'test'
+  ...
+# Subtest: the label shows both channels when both are there
+ok 184 - the label shows both channels when both are there
+  ---
+  duration_ms: 0.1512
+  type: 'test'
+  ...
+# Subtest: an activity with no posture is still shown
+ok 185 - an activity with no posture is still shown
+  ---
+  duration_ms: 0.06
+  type: 'test'
+  ...
+# Subtest: with no activity the posture is drawn, with its confidence
+ok 186 - with no activity the posture is drawn, with its confidence
+  ---
+  duration_ms: 0.0496
+  type: 'test'
+  ...
+# Subtest: a person with neither is labelled unknown rather than blank
+ok 187 - a person with neither is labelled unknown rather than blank
+  ---
+  duration_ms: 0.2465
+  type: 'test'
+  ...
+# Subtest: selecting QQ starts QR, polls and distinguishes saved from ready
+ok 188 - selecting QQ starts QR, polls and distinguishes saved from ready
+  ---
+  duration_ms: 8.5903
+  type: 'test'
+  ...
+# Subtest: cancel during start cancels the late session
+ok 189 - cancel during start cancels the late session
+  ---
+  duration_ms: 1.5169
+  type: 'test'
+  ...
+# Subtest: refresh and opening Channels do not open the scanner
+ok 190 - refresh and opening Channels do not open the scanner
+  ---
+  duration_ms: 5.7841
+  type: 'test'
+  ...
+# Subtest: 四个占位符都被替换
+ok 191 - 四个占位符都被替换
+  ---
+  duration_ms: 2.0245
+  type: 'test'
+  ...
+# Subtest: {origin} 拼的是网卡地址，不是 location.origin
+ok 192 - {origin} 拼的是网卡地址，不是 location.origin
+  ---
+  duration_ms: 0.2965
+  type: 'test'
+  ...
+# Subtest: 一条模板里多个占位符各自替换
+ok 193 - 一条模板里多个占位符各自替换
+  ---
+  duration_ms: 0.1327
+  type: 'test'
+  ...
+# Subtest: 不认识的占位符原样留着 —— 吞掉它只会让驱动作者以为自己写对了
+ok 194 - 不认识的占位符原样留着 —— 吞掉它只会让驱动作者以为自己写对了
+  ---
+  duration_ms: 0.1607
+  type: 'test'
+  ...
+# Subtest: 没有占位符的固定外链原样返回
+ok 195 - 没有占位符的固定外链原样返回
+  ---
+  duration_ms: 0.1269
+  type: 'test'
+  ...
+# Subtest: 端口为空时 {origin} 不留下一个光杆冒号
+ok 196 - 端口为空时 {origin} 不留下一个光杆冒号
+  ---
+  duration_ms: 0.18
+  type: 'test'
+  ...
+# Subtest: 地址还没拿到时不产出半截 URL
+ok 197 - 地址还没拿到时不产出半截 URL
+  ---
+  duration_ms: 1.2806
+  type: 'test'
+  ...
+# Subtest: 空模板不炸
+ok 198 - 空模板不炸
+  ---
+  duration_ms: 0.1629
+  type: 'test'
+  ...
+# Subtest: referencesHost 只对用到本机地址的模板为真
+ok 199 - referencesHost 只对用到本机地址的模板为真
+  ---
+  duration_ms: 0.3115
+  type: 'test'
+  ...
+# Subtest: requestsToken 认出 {token}，大小写都算
+ok 200 - requestsToken 认出 {token}，大小写都算
+  ---
+  duration_ms: 0.3931
+  type: 'test'
+  ...
+# Subtest: token 不在可替换的占位符里 —— 就算绕过拒绝也拼不出真值
+ok 201 - token 不在可替换的占位符里 —— 就算绕过拒绝也拼不出真值
+  ---
+  duration_ms: 0.212
+  type: 'test'
+  ...
+# Subtest: qrOptions 读出声明的选项
+ok 202 - qrOptions 读出声明的选项
+  ---
+  duration_ms: 1.5455
+  type: 'test'
+  ...
+# Subtest: 写坏的选项被丢掉，而不是让整个弹窗白屏
+ok 203 - 写坏的选项被丢掉，而不是让整个弹窗白屏
+  ---
+  duration_ms: 0.1582
+  type: 'test'
+  ...
+# Subtest: 没声明或声明成非数组时返回空数组
+ok 204 - 没声明或声明成非数组时返回空数组
+  ---
+  duration_ms: 0.0829
+  type: 'test'
+  ...
+# Subtest: 缺 label 的选项有个兜底名字，不是 undefined
+ok 205 - 缺 label 的选项有个兜底名字，不是 undefined
+  ---
+  duration_ms: 0.1238
+  type: 'test'
+  ...
+# Subtest: isDisplayOnly 只认 format: qr
+ok 206 - isDisplayOnly 只认 format: qr
+  ---
+  duration_ms: 0.4082
+  type: 'test'
+  ...
+# Subtest: 只声明二维码的工具不算「待配置」—— 否则永久挂着警告三角
+ok 207 - 只声明二维码的工具不算「待配置」—— 否则永久挂着警告三角
+  ---
+  duration_ms: 0.2113
+  type: 'test'
+  ...
+# Subtest: 二维码旁边还有真输入项时，仍然算待配置
+ok 208 - 二维码旁边还有真输入项时，仍然算待配置
+  ---
+  duration_ms: 0.2674
+  type: 'test'
+  ...
+# Subtest: 只有 instance 字段时侧栏这一层不算待配置
+ok 209 - 只有 instance 字段时侧栏这一层不算待配置
+  ---
+  duration_ms: 0.0874
+  type: 'test'
+  ...
+# Subtest: 真实的接入链接都能解回原文，且纠错码自洽
+ok 210 - 真实的接入链接都能解回原文，且纠错码自洽
+  ---
+  duration_ms: 27.7468
+  type: 'test'
+  ...
+# Subtest: 每个版本都能解回原文 —— 覆盖 v10 的长度指示符变宽与 v7 的版本信息块
+ok 211 - 每个版本都能解回原文 —— 覆盖 v10 的长度指示符变宽与 v7 的版本信息块
+  ---
+  duration_ms: 153.7359
+  type: 'test'
+  ...
+# Subtest: UTF-8 原样进出
+ok 212 - UTF-8 原样进出
+  ---
+  duration_ms: 1.628
+  type: 'test'
+  ...
+# Subtest: 尺寸与版本选择
+ok 213 - 尺寸与版本选择
+  ---
+  duration_ms: 19.319
+  type: 'test'
+  ...
+# Subtest: 功能图案在该在的位置
+ok 214 - 功能图案在该在的位置
+  ---
+  duration_ms: 0.9456
+  type: 'test'
+  ...
+# Subtest: 内容超出容量时抛出，而不是悄悄截断
+ok 215 - 内容超出容量时抛出，而不是悄悄截断
+  ---
+  duration_ms: 0.7051
+  type: 'test'
+  ...
+# Subtest: qrSvg 画出能用的 SVG，静区留够 4 格
+ok 216 - qrSvg 画出能用的 SVG，静区留够 4 格
+  ---
+  duration_ms: 4.022
+  type: 'test'
+  ...
+# Subtest: the Canvas opens live and cached joint streams with their own driver model
+ok 217 - the Canvas opens live and cached joint streams with their own driver model
+  ---
+  duration_ms: 12.4911
+  type: 'test'
+  ...
+# Subtest: a missing model is reported and a response after unmount is discarded
+ok 218 - a missing model is reported and a response after unmount is discarded
+  ---
+  duration_ms: 3.0687
+  type: 'test'
+  ...
+# Subtest: successive lift readings replace the upper-body offset without moving its base
+ok 219 - successive lift readings replace the upper-body offset without moving its base
+  ---
+  duration_ms: 3.7305
+  type: 'test'
+  ...
+# Subtest: base primitives render the box edges and a vertical rail at their URDF origins
+ok 220 - base primitives render the box edges and a vertical rail at their URDF origins
+  ---
+  duration_ms: 3.2107
+  type: 'test'
+  ...
+# Subtest: only shared-scope keys are shown as context
+ok 221 - only shared-scope keys are shown as context
+  ---
+  duration_ms: 2.8908
+  type: 'test'
+  ...
+# Subtest: a saved shared value wins over the schema default
+ok 222 - a saved shared value wins over the schema default
+  ---
+  duration_ms: 0.537
+  type: 'test'
+  ...
+# Subtest: unset and empty-string are distinguishable
+ok 223 - unset and empty-string are distinguishable
+  ---
+  duration_ms: 0.2122
+  type: 'test'
+  ...
+# Subtest: a tool with no shared fields renders no context box
+ok 224 - a tool with no shared fields renders no context box
+  ---
+  duration_ms: 0.1771
+  type: 'test'
+  ...
+# Subtest: a key with no explicit scope counts as shared, matching the schema default
+ok 225 - a key with no explicit scope counts as shared, matching the schema default
+  ---
+  duration_ms: 0.1907
+  type: 'test'
+  ...
+# Subtest: false and 0 are rendered, not treated as unset
+ok 226 - false and 0 are rendered, not treated as unset
+  ---
+  duration_ms: 0.3565
+  type: 'test'
+  ...
+# Subtest: each saved row receives only the keys it owns
+ok 227 - each saved row receives only the keys it owns
+  ---
+  duration_ms: 0.432
+  type: 'test'
+  ...
+# Subtest: a tool with no shared fields never writes the tool-level row
+ok 228 - a tool with no shared fields never writes the tool-level row
+  ---
+  duration_ms: 0.2323
+  type: 'test'
+  ...
+# Subtest: an unknown key defaults to the instance row rather than the shared one
+ok 229 - an unknown key defaults to the instance row rather than the shared one
+  ---
+  duration_ms: 0.2426
+  type: 'test'
+  ...
+# Subtest: the sidebar steps aside once the tool has a card
+ok 230 - the sidebar steps aside once the tool has a card
+  ---
+  duration_ms: 0.6138
+  type: 'test'
+  ...
+# Subtest: with no card the sidebar is still the only way in
+ok 231 - with no card the sidebar is still the only way in
+  ---
+  duration_ms: 0.2982
+  type: 'test'
+  ...
+# Subtest: a tool with only instance fields never offers sidebar config
+ok 232 - a tool with only instance fields never offers sidebar config
+  ---
+  duration_ms: 0.1206
+  type: 'test'
+  ...
+# Subtest: a shared-only tool keeps its sidebar config even with a card
+ok 233 - a shared-only tool keeps its sidebar config even with a card
+  ---
+  duration_ms: 0.1964
+  type: 'test'
+  ...
+# Subtest: a tool with both scopes still hands over once it has a card
+ok 234 - a tool with both scopes still hands over once it has a card
+  ---
+  duration_ms: 0.0803
+  type: 'test'
+  ...
+# Subtest: the monitor dashboard hands the panel topic to the renderer
+ok 235 - the monitor dashboard hands the panel topic to the renderer
+  ---
+  duration_ms: 1.917
+  type: 'test'
+  ...
+# Subtest: the skeleton renderer passes the topic on to the model loader
+ok 236 - the skeleton renderer passes the topic on to the model loader
+  ---
+  duration_ms: 0.4432
+  type: 'test'
+  ...
+# Subtest: the model request carries the panel topic
+ok 237 - the model request carries the panel topic
+  ---
+  duration_ms: 3.7903
+  type: 'test'
+  ...
+# Subtest: without a topic the model request keeps the old empty arguments
+ok 238 - without a topic the model request keeps the old empty arguments
+  ---
+  duration_ms: 1.2727
+  type: 'test'
+  ...
+# Subtest: startup rows retain the corresponding canvas card identity
+ok 239 - startup rows retain the corresponding canvas card identity
+  ---
+  duration_ms: 5.2837
+  type: 'test'
+  ...
+# Subtest: same-tool rows derive distinct names from output topics without device configuration
+ok 240 - same-tool rows derive distinct names from output topics without device configuration
+  ---
+  duration_ms: 4.4889
+  type: 'test'
+  ...
+# Subtest: topic-based naming works for other tools and skips shared outputs
+ok 241 - topic-based naming works for other tools and skips shared outputs
+  ---
+  duration_ms: 1.7727
+  type: 'test'
+  ...
+# Subtest: missing or indistinguishable output names fall back to card IDs
+ok 242 - missing or indistinguishable output names fall back to card IDs
+  ---
+  duration_ms: 1.5655
+  type: 'test'
+  ...
+# Subtest: topic-derived names cannot collide with another instance ID
+ok 243 - topic-derived names cannot collide with another instance ID
+  ---
+  duration_ms: 1.4486
+  type: 'test'
+  ...
+# Subtest: topic names are text rather than HTML
+ok 244 - topic names are text rather than HTML
+  ---
+  duration_ms: 1.4577
+  type: 'test'
+  ...
+# Subtest: single-instance cards keep the existing tool name
+ok 245 - single-instance cards keep the existing tool name
+  ---
+  duration_ms: 1.3314
+  type: 'test'
+  ...
+# Subtest: two instances of one tool update their own modal rows
+ok 246 - two instances of one tool update their own modal rows
+  ---
+  duration_ms: 1.4616
+  type: 'test'
+  ...
+# Subtest: one ready instance cannot clear another instance still loading
+ok 247 - one ready instance cannot clear another instance still loading
+  ---
+  duration_ms: 1.4255
+  type: 'test'
+  ...
+# Subtest: error belongs to its instance rather than the last same-tool row
+ok 248 - error belongs to its instance rather than the last same-tool row
+  ---
+  duration_ms: 1.7933
+  type: 'test'
+  ...
+# Subtest: cancelled belongs to its instance rather than the last same-tool row
+ok 249 - cancelled belongs to its instance rather than the last same-tool row
+  ---
+  duration_ms: 1.5387
+  type: 'test'
+  ...
+# Subtest: an open modal follows live topic swaps without resetting instance status
+ok 250 - an open modal follows live topic swaps without resetting instance status
+  ---
+  duration_ms: 1.7145
+  type: 'test'
+  ...
+# Subtest: multi-output instance prefixes are generic and do not require camera channel names
+ok 251 - multi-output instance prefixes are generic and do not require camera channel names
+  ---
+  duration_ms: 1.3288
+  type: 'test'
+  ...
+# Subtest: a shared multi-output prefix is insufficient to distinguish instances
+ok 252 - a shared multi-output prefix is insufficient to distinguish instances
+  ---
+  duration_ms: 1.4434
+  type: 'test'
+  ...
+# Subtest: sensor/tactile accepts valid zeros and rejects stale or malformed readings
+ok 253 - sensor/tactile accepts valid zeros and rejects stale or malformed readings
+  ---
+  duration_ms: 3.6378
+  type: 'test'
+  ...
+# Subtest: tactile panel draws data and marks a missing finger instead of inventing zero
+ok 254 - tactile panel draws data and marks a missing finger instead of inventing zero
+  ---
+  duration_ms: 2.3986
+  type: 'test'
+  ...
+# Subtest: 刚开始时说的是进度，不是完成
+ok 255 - 刚开始时说的是进度，不是完成
+  ---
+  duration_ms: 2.7461
+  type: 'test'
+  ...
+# Subtest: 逐项标掉后进度前进
+ok 256 - 逐项标掉后进度前进
+  ---
+  duration_ms: 0.2808
+  type: 'test'
+  ...
+# Subtest: 全停完：说已收尾，并且可以自己消失
+ok 257 - 全停完：说已收尾，并且可以自己消失
+  ---
+  duration_ms: 0.3396
+  type: 'test'
+  ...
+# Subtest: 有失败：说的是「几台未停止」而不是完成率，而且不自动消失
+ok 258 - 有失败：说的是「几台未停止」而不是完成率，而且不自动消失
+  ---
+  duration_ms: 0.1747
+  type: 'test'
+  ...
+# Subtest: done 时还没回话的项按失败算
+ok 259 - done 时还没回话的项按失败算
+  ---
+  duration_ms: 0.2504
+  type: 'test'
+  ...
+# Subtest: 没有 card_id 时退回 tool+mcp_id 配对
+ok 260 - 没有 card_id 时退回 tool+mcp_id 配对
+  ---
+  duration_ms: 0.1815
+  type: 'test'
+  ...
+# Subtest: 不认识的项被忽略，不会凭空多出一行
+ok 261 - 不认识的项被忽略，不会凭空多出一行
+  ---
+  duration_ms: 0.1433
+  type: 'test'
+  ...
+# Subtest: 失败项排最前，并且只有它带重试按钮
+ok 262 - 失败项排最前，并且只有它带重试按钮
+  ---
+  duration_ms: 0.4898
+  type: 'test'
+  ...
+# Subtest: 工具名里的尖括号被转义 —— 它来自网络
+ok 263 - 工具名里的尖括号被转义 —— 它来自网络
+  ---
+  duration_ms: 0.2846
+  type: 'test'
+  ...
+# Subtest: 空卡片列表不炸
+ok 264 - 空卡片列表不炸
+  ---
+  duration_ms: 0.305
+  type: 'test'
+  ...
+# Subtest: a chain resolves end to end, so both panels exist
+ok 265 - a chain resolves end to end, so both panels exist
+  ---
+  duration_ms: 2.4102
+  type: 'test'
+  ...
+# Subtest: the source card is left alone — its topic is static, not derived
+ok 266 - the source card is left alone — its topic is static, not derived
+  ---
+  duration_ms: 1.3856
+  type: 'test'
+  ...
+# Subtest: an empty persisted fromTopic does not stop the downstream card
+ok 267 - an empty persisted fromTopic does not stop the downstream card
+  ---
+  duration_ms: 0.3725
+  type: 'test'
+  ...
+# Subtest: a static card already carrying a topic is not re-asked
+ok 268 - a static card already carrying a topic is not re-asked
+  ---
+  duration_ms: 1.9682
+  type: 'test'
+  ...
+# Subtest: a connected derived card is re-asked even when it has a topic
+ok 269 - a connected derived card is re-asked even when it has a topic
+  ---
+  duration_ms: 0.5803
+  type: 'test'
+  ...
+# Subtest: a derived card waits for an unresolved input before being asked
+ok 270 - a derived card waits for an unresolved input before being asked
+  ---
+  duration_ms: 0.3459
+  type: 'test'
+  ...
+# Subtest: a disconnected card is not asked — there is nothing to derive from
+ok 271 - a disconnected card is not asked — there is nothing to derive from
+  ---
+  duration_ms: 0.1828
+  type: 'test'
+  ...
+# Subtest: an offline driver costs one round, not maxRounds
+ok 272 - an offline driver costs one round, not maxRounds
+  ---
+  duration_ms: 0.6803
+  type: 'test'
+  ...
+# Subtest: a driver that cannot infer is not retried forever
+ok 273 - a driver that cannot infer is not retried forever
+  ---
+  duration_ms: 0.4598
+  type: 'test'
+  ...
+# Subtest: MCP content-item replies are parsed too
+ok 274 - MCP content-item replies are parsed too
+  ---
+  duration_ms: 0.8897
+  type: 'test'
+  ...
+# Subtest: malformed replies leave the layout untouched
+ok 275 - malformed replies leave the layout untouched
+  ---
+  duration_ms: 0.4779
+  type: 'test'
+  ...
+# Subtest: it asks with the resolved input topic, not the stale one
+ok 276 - it asks with the resolved input topic, not the stale one
+  ---
+  duration_ms: 0.3108
+  type: 'test'
+  ...
+# Subtest: inputTopicOf and topicOfPort read the port that the connection names
+ok 277 - inputTopicOf and topicOfPort read the port that the connection names
+  ---
+  duration_ms: 0.1572
+  type: 'test'
+  ...
+# Subtest: an unresolved port does not borrow another port's topic
+ok 278 - an unresolved port does not borrow another port's topic
+  ---
+  duration_ms: 0.2394
+  type: 'test'
+  ...
+# Subtest: an out-of-range port still resolves on a single-output card
+ok 279 - an out-of-range port still resolves on a single-output card
+  ---
+  duration_ms: 0.0886
+  type: 'test'
+  ...
+# Subtest: a card with one port still unresolved keeps being asked
+ok 280 - a card with one port still unresolved keeps being asked
+  ---
+  duration_ms: 0.3191
+  type: 'test'
+  ...
+# Subtest: a card fed by several links is asked about all of them
+ok 281 - a card fed by several links is asked about all of them
+  ---
+  duration_ms: 0.2584
+  type: 'test'
+  ...
+# Subtest: a card waits until every one of its inputs has resolved
+ok 282 - a card waits until every one of its inputs has resolved
+  ---
+  duration_ms: 0.1573
+  type: 'test'
+  ...
+# Subtest: two links carrying the same topic are asked about once
+ok 283 - two links carrying the same topic are asked about once
+  ---
+  duration_ms: 0.1431
+  type: 'test'
+  ...
+# Subtest: a source that is not on the canvas falls back to the persisted topic
+ok 284 - a source that is not on the canvas falls back to the persisted topic
+  ---
+  duration_ms: 0.1382
+  type: 'test'
+  ...
+# Subtest: an input-less card with a stale derived topic gets corrected
+ok 285 - an input-less card with a stale derived topic gets corrected
+  ---
+  duration_ms: 0.2769
+  type: 'test'
+  ...
+# Subtest: a card whose source has not resolved yet is not asked prematurely
+ok 286 - a card whose source has not resolved yet is not asked prematurely
+  ---
+  duration_ms: 0.136
+  type: 'test'
+  ...
+# Subtest: a connected card still derives from its source
+ok 287 - a connected card still derives from its source
+  ---
+  duration_ms: 0.1319
+  type: 'test'
+  ...
+# Subtest: re-confirming an already-correct topic does not loop
+ok 288 - re-confirming an already-correct topic does not loop
+  ---
+  duration_ms: 0.1246
+  type: 'test'
+  ...
+# Subtest: hasInboundConnection distinguishes the two empty-input cases
+ok 289 - hasInboundConnection distinguishes the two empty-input cases
+  ---
+  duration_ms: 0.1529
+  type: 'test'
+  ...
+# Subtest: a connection stops advertising its source's old topic
+ok 290 - a connection stops advertising its source's old topic
+  ---
+  duration_ms: 0.3458
+  type: 'test'
+  ...
+# Subtest: an unresolved source leaves the persisted value alone
+ok 291 - an unresolved source leaves the persisted value alone
+  ---
+  duration_ms: 0.2304
+  type: 'test'
+  ...
+1..291
+# tests 291
+# suites 0
+# pass 291
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1280.0622

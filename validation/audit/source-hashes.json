@@ -1,0 +1,30 @@
+{
+  "main": {
+    "agent-core/web/js/canvas.js": "10e27954c9b4531b7b323873add95ffbb7b7ccf5b1f95af2a8c95f6768b80d31",
+    "agent-core/web/js/renderers/registry.js": "e61f5b6f6cabb71ce2b2187376a61d0e310edf792a6608c9e3de81d117b0c624",
+    "agent-core/web/js/renderers/control.js": "86a39ab7195ee539283ee92550433aed3a9591aa9f3a50739dab69d9504491e4",
+    "agent-core/src/benchmark_runner.py": "7562df0165e4b23cc7cb3d98386b6bbfd63b014d9d8b4301322e229d4451be7a",
+    "agent-core/tests/test_benchmark_runner.py": "4d8ca62545a1d511e644cb936535af6a8ecd7a19f6f1f4df70959a47e374db21"
+  },
+  "pr424": {
+    "agent-core/web/js/canvas.js": "10e27954c9b4531b7b323873add95ffbb7b7ccf5b1f95af2a8c95f6768b80d31",
+    "agent-core/web/js/renderers/registry.js": "e61f5b6f6cabb71ce2b2187376a61d0e310edf792a6608c9e3de81d117b0c624",
+    "agent-core/web/js/renderers/control.js": "86a39ab7195ee539283ee92550433aed3a9591aa9f3a50739dab69d9504491e4",
+    "agent-core/src/benchmark_runner.py": "7562df0165e4b23cc7cb3d98386b6bbfd63b014d9d8b4301322e229d4451be7a",
+    "agent-core/tests/test_benchmark_runner.py": "4d8ca62545a1d511e644cb936535af6a8ecd7a19f6f1f4df70959a47e374db21"
+  },
+  "pr392": {
+    "agent-core/web/js/canvas.js": "10e27954c9b4531b7b323873add95ffbb7b7ccf5b1f95af2a8c95f6768b80d31",
+    "agent-core/web/js/renderers/registry.js": "e61f5b6f6cabb71ce2b2187376a61d0e310edf792a6608c9e3de81d117b0c624",
+    "agent-core/web/js/renderers/control.js": "86a39ab7195ee539283ee92550433aed3a9591aa9f3a50739dab69d9504491e4",
+    "agent-core/src/benchmark_runner.py": "7562df0165e4b23cc7cb3d98386b6bbfd63b014d9d8b4301322e229d4451be7a",
+    "agent-core/tests/test_benchmark_runner.py": "4d8ca62545a1d511e644cb936535af6a8ecd7a19f6f1f4df70959a47e374db21"
+  },
+  "integration": {
+    "agent-core/web/js/canvas.js": "10e27954c9b4531b7b323873add95ffbb7b7ccf5b1f95af2a8c95f6768b80d31",
+    "agent-core/web/js/renderers/registry.js": "e61f5b6f6cabb71ce2b2187376a61d0e310edf792a6608c9e3de81d117b0c624",
+    "agent-core/web/js/renderers/control.js": "86a39ab7195ee539283ee92550433aed3a9591aa9f3a50739dab69d9504491e4",
+    "agent-core/src/benchmark_runner.py": "7562df0165e4b23cc7cb3d98386b6bbfd63b014d9d8b4301322e229d4451be7a",
+    "agent-core/tests/test_benchmark_runner.py": "4d8ca62545a1d511e644cb936535af6a8ecd7a19f6f1f4df70959a47e374db21"
+  }
+}

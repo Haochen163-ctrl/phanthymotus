@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0 -- /venv/bin/python
+cachedir: .pytest_cache
+rootdir: /audit/agent-core
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_every_view_imports_and_lists_it
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_every_view_imports_and_lists_it PASSED [ 33%]
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_it_claims_the_whole_control_family_and_nothing_else PASSED [ 66%]
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_it_is_tried_before_the_catch_all_renderers
+tests/test_control_renderer_registered.py::ControlRendererRegistration::test_it_is_tried_before_the_catch_all_renderers PASSED [100%]
+
+===================== 3 passed, 6 subtests passed in 2.61s =====================
