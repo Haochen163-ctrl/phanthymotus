@@ -53,7 +53,8 @@ class Audit:
         if session in self.retired[side]:
             self.errors[key + ":retired_session"] += 1
             return
-        binding = (identity["camera_id"], identity["device_id"], identity["optical_frame_id"])
+        binding = (identity["camera_id"], identity["device_id"], identity["optical_frame_id"],
+                   identity["timestamp_source"])
         current = self.identities.get(side)
         if current and binding != current[0]:
             self.invalidate(key, "binding_changed")
@@ -79,6 +80,13 @@ class Audit:
             return
         if role == "rgb":
             self.identities[side] = (binding, session, stamp)
+        other = side + ("_objects" if role == "rgb" else "_rgb")
+        # A relay must preserve the acquisition stamp along with the tag.
+        # Contradictory evidence revokes earlier matches immediately.
+        if any(tag == other_tag and stamp != other_stamp
+               for other_tag, other_stamp in self.frames[other]):
+            self.invalidate(key, "capture_stamp_conflict")
+            return
         self.progress[key] = (sequence, stamp)
         token = (tag, stamp)
         self.frames[key][token] = now_ns

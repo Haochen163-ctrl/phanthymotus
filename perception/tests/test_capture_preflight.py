@@ -89,3 +89,39 @@ def test_offline_invalidates_previous_evidence_until_a_fresh_pair():
     assert not audit.report(NOW, 40)["ready"]
     pair(audit, "a", sequence=2, stamp=NOW + 1_000_000)
     assert audit.report(NOW + 1_000_000, 40)["ready"]
+
+
+def test_retimestamped_vop_revokes_previous_candidate():
+    audit = Audit(TOPICS, 1000)
+    for side in "ab":
+        pair(audit, side)
+    later = NOW + 10_000_000
+    audit.observe("a_rgb", source("a", sequence=2, stamp=later), later)
+    audit.observe("a_objects", source("a", sequence=2, stamp=later + 1), later + 1)
+    assert audit.errors["a_objects:capture_stamp_conflict"] == 1
+    assert not audit.report(later + 1, 40)["ready"]
+    pair(audit, "a", sequence=3, stamp=later + 2)
+    assert audit.report(later + 2, 40)["ready"]
+
+
+def test_clock_change_cannot_reuse_previous_binding():
+    audit = Audit(TOPICS, 1000)
+    for side in "ab":
+        pair(audit, side)
+    changed = source("a", sequence=2, stamp=NOW + 1)
+    changed["frame_id"] = changed["frame_id"].replace("host_read", "hardware")
+    audit.observe("a_rgb", changed, NOW + 1)
+    assert audit.errors["a_rgb:binding_changed"] == 1
+    assert not audit.report(NOW + 1, 40)["ready"]
+
+
+def test_aloha_optical_header_is_not_capture_identity():
+    audit = Audit(TOPICS, 1000)
+    for side in "ab":
+        for role in ("rgb", "objects"):
+            audit.observe(side + "_" + role,
+                          dict(frame_id="camera_" + side + "_optical_frame", stamp_ns=NOW), NOW)
+    result = audit.report(NOW, 40)
+    assert not result["ready"]
+    assert "rig_candidate" not in result
+    assert all(value == 1 for value in result["errors"].values())
