@@ -1,0 +1,24 @@
+{
+  "codex/pr424-audited": {
+    "sha": "375d52b5f92f7dfbaece07d6a83cdd91495ed85c",
+    "productBase": "670f33cfccfc9a49b7815d62ff6a71f22e53d8ab",
+    "extraFiles": [
+      "agent-core/tests/test_control_renderer_registered.py",
+      "agent-core/web/js/canvas-clear.test.mjs",
+      "agent-core/web/js/config-topic-refresh.test.mjs",
+      "agent-core/web/js/startup-progress.test.mjs"
+    ],
+    "testFilesMatchIntegration": true
+  },
+  "codex/pr392-audited": {
+    "sha": "85f8e1cec1bf92e6d31dcef34febf973f74ef17a",
+    "productBase": "d8aacc8a43503643a20be03f169219d0d2c93595",
+    "extraFiles": [
+      "agent-core/tests/test_control_renderer_registered.py",
+      "agent-core/web/js/canvas-clear.test.mjs",
+      "agent-core/web/js/config-topic-refresh.test.mjs",
+      "agent-core/web/js/startup-progress.test.mjs"
+    ],
+    "testFilesMatchIntegration": true
+  }
+}

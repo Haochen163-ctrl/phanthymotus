@@ -1,0 +1,36 @@
+[
+  {
+    "variant": "main",
+    "cwd": "/tmp/bounded-core-tl00m8b_/main/agent-core",
+    "DB_PATH": "/tmp/bounded-core-tl00m8b_/main-runtime/data.db",
+    "command": [
+      "python3",
+      "-m",
+      "pytest",
+      "-p",
+      "pytest_asyncio.plugin",
+      "tests",
+      "-q",
+      "--junitxml=/audit/validation/benchmark-audit/main-full.xml"
+    ],
+    "exitCode": 1,
+    "seconds": 79.87
+  },
+  {
+    "variant": "integration",
+    "cwd": "/tmp/bounded-core-tl00m8b_/integration/agent-core",
+    "DB_PATH": "/tmp/bounded-core-tl00m8b_/integration-runtime/data.db",
+    "command": [
+      "python3",
+      "-m",
+      "pytest",
+      "-p",
+      "pytest_asyncio.plugin",
+      "tests",
+      "-q",
+      "--junitxml=/audit/validation/benchmark-audit/integration-full.xml"
+    ],
+    "exitCode": 0,
+    "seconds": 78.43
+  }
+]

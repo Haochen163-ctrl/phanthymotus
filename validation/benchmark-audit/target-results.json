@@ -1,0 +1,26 @@
+[
+  {
+    "run": "main",
+    "benchmarkPassed": true,
+    "orderIndexOneBased": 340,
+    "testcaseCountIncludingSubtests": 1766
+  },
+  {
+    "run": "integration",
+    "benchmarkPassed": true,
+    "orderIndexOneBased": 340,
+    "testcaseCountIncludingSubtests": 1769
+  },
+  {
+    "run": "repeat-main",
+    "benchmarkPassed": true,
+    "orderIndexOneBased": 340,
+    "testcaseCountIncludingSubtests": 1766
+  },
+  {
+    "run": "repeat-integration",
+    "benchmarkPassed": true,
+    "orderIndexOneBased": 340,
+    "testcaseCountIncludingSubtests": 1769
+  }
+]

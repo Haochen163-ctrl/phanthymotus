@@ -1,0 +1,45 @@
+{
+  "review": "Synthetic test output and temporary paths; no real credentials/private keys found by pattern scan. No redactions required. Raw diagnostic content retained.",
+  "files": {
+    "integration-full.log": {
+      "sha256": "755aeb25037f26f600adfdef1361e7038b6219bec187ce72876a017071c5a179",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    },
+    "main-full.log": {
+      "sha256": "c4e107eb6cb69d9c4710b7a5d716b3f1fc85f32d4e925c6e1b19fc177ca732c8",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    },
+    "repeat-integration-full.log": {
+      "sha256": "fade67ae9b0515bd3711c12b3c429a6ef3b8f290d636877dc539f94ff6f20461",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    },
+    "repeat-main-full.log": {
+      "sha256": "c2e1bf8dde096950a01b94bf4e8c7154480753b0d3bf9e457c6f7908314e88d8",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    },
+    "integration-full.xml": {
+      "sha256": "ddbd500f311555d480c98e478502f13b733ab7ed971f0880226a26a6d6eedd69",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    },
+    "main-full.xml": {
+      "sha256": "fd18335bc951849257a4dd235e37da3fc4d7028460d557cd59e9b79e9766a409",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    },
+    "repeat-integration-full.xml": {
+      "sha256": "2d20dd13639d0840f30a07eaff0bf6346b1540a4fdae7ab59fe1f629d2bdc18e",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    },
+    "repeat-main-full.xml": {
+      "sha256": "7eee26cb4919364d2b531db2656c74229788dcf6ec6191edae3e35da73262ea2",
+      "secretPatternMatches": 0,
+      "redactions": 0
+    }
+  }
+}
