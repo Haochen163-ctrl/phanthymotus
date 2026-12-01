@@ -657,6 +657,29 @@ def test_an_empty_detection_still_reports_count_zero():
     assert "latency_ms" in payload
 
 
+def test_capture_contract_survives_inference_and_invalid_capture_is_dropped():
+    from utils.frame_source import source_header
+    plugin, executor = _plugin(model=_FakeModel(rows=[]))
+    plugin.dispatch("vop", {"action": "start", "input_topic": "/cam/rgb"})
+    node = executor.nodes[0]
+    invalid = _FakeCompressedImage(frame_bytes(200, 100))
+    invalid.header.frame_id = "motus.capture/1|offline"
+    node._image_cb(invalid)
+    assert node._frame_queue.empty()
+    assert not node.publishers[0].messages
+    message = _FakeCompressedImage(frame_bytes(200, 100))
+    message.header.frame_id = (
+        "motus.capture/1|bench_a|bench_a_color_optical_frame|"
+        + "a" * 32 + "|7|host_read|" + "b" * 32)
+    message.header.stamp = SimpleNamespace(sec=10, nanosec=123)
+    expected = source_header(message.header)
+    node._image_cb(message)
+    assert _wait_until(lambda: bool(node.publishers[0].messages))
+    payload = json.loads(node.publishers[0].messages[0])
+    assert payload["source"] == expected
+    assert payload["source_size"] == [200, 100]
+
+
 def test_the_one_shot_reply_reports_the_same_two_numbers(tmp_path):
     """The MCP reply and {topic}/objects must not disagree about a frame."""
     plugin, executor = _photo_plugin(
