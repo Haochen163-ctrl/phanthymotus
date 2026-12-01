@@ -140,14 +140,6 @@ export const CameraRenderer = {
 
   onData(buffer, hint, onFrame) {
     if (!this._img) return;
-<<<<<<< HEAD
-    const blob = new Blob([buffer], { type: hint === 'image/png' ? hint : 'image/jpeg' });
-    const url = URL.createObjectURL(blob);
-    // Monitor opts into successful-frame notification. Decode into the next
-    // display element once; only swap it in on load, retaining the last good
-    // frame when a corrupt JPEG arrives. Other consumers keep their old path.
-=======
->>>>>>> 88704cc (fix(monitor): address JPEG loading and test collection review findings)
     if (onFrame) {
       // One in-flight image plus the latest pending bytes. Never cancel an
       // in-flight decode just because the source publishes faster than loading.
@@ -155,7 +147,7 @@ export const CameraRenderer = {
       this._loadMonitorFrame();
       return;
     }
-    const blob = new Blob([buffer], { type: 'image/jpeg' });
+    const blob = new Blob([buffer], { type: hint === 'image/png' ? hint : 'image/jpeg' });
     const url = URL.createObjectURL(blob);
     const old = this._img.src;
     this._img.src = url;
