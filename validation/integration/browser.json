@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "full application login",
+    "normal Monitor navigation",
+    "PNG via ROS/Core/WS; JPEG initial waiting",
+    "stale after 10s; last good frame retained; PNG coexists",
+    "corrupt frames do not renew freshness",
+    "parent replacement and unrelated field retention",
+    "depth regression",
+    "full page refresh"
+  ],
+  "pageErrors": []
+}

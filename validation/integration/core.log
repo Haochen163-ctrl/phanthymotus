@@ -1,0 +1,297 @@
+[channel] QQ adapter unavailable (missing official SDK)
+[ssl] Generated self-signed certificate: resource/certs/cert.pem
+[auth] Token authentication enabled
+[startup] host facets: acc_arch=none cpu_arch=amd64
+[ros2_bridge] started
+[dds] ⚠ 未配置 FASTRTPS_DEFAULT_PROFILES_FILE —— DDS 未隔离，同网段的其他机器人会收到本机的指令
+[startup] registered core MCP: agentcore
+[inspection] registered topic=/decision_core format=data/json mcp_id=agentcore
+[ros2_bridge] subscribed mcp_id=__primary__#/decision_core topic=/decision_core
+[inspection] started primary sub: /decision_core
+[inspection] registered topic=/perception/perf_spans format=data/json mcp_id=__perf__
+[ros2_bridge] subscribed mcp_id=__primary__#/perception/perf_spans topic=/perception/perf_spans
+[inspection] started primary sub: /perception/perf_spans
+[collector] started: dual-queue mode, bg_interval=1000ms, interrupt_mode=steer, barge_in=500ms
+[channel] manager started, 0 adapters running
+[peer] state sharing started (signed HTTPS)
+[peer] peer tool bridge started
+[daily_summary] next run at 2026-12-02 02:03, waiting 15.3h
+[inspection] registered topic=/pr424/png format=image/png mcp_id=software-test
+[ros2_bridge] subscribed mcp_id=__primary__#/pr424/png topic=/pr424/png
+[inspection] started primary sub: /pr424/png
+INFO:     127.0.0.1:39636 - "POST /api/topics/register HTTP/1.1" 200 OK
+[inspection] registered topic=/pr424/jpeg format=image/jpeg mcp_id=software-test
+[ros2_bridge] subscribed mcp_id=__primary__#/pr424/jpeg topic=/pr424/jpeg
+[inspection] started primary sub: /pr424/jpeg
+INFO:     127.0.0.1:39650 - "POST /api/topics/register HTTP/1.1" 200 OK
+[inspection] registered topic=/pr424/depth format=image/depth-zlib mcp_id=software-test
+[ros2_bridge] subscribed mcp_id=__primary__#/pr424/depth topic=/pr424/depth
+[inspection] started primary sub: /pr424/depth
+INFO:     127.0.0.1:39652 - "POST /api/topics/register HTTP/1.1" 200 OK
+[inspection] registered topic=/pr424/fields format=data/json mcp_id=software-test
+[ros2_bridge] subscribed mcp_id=__primary__#/pr424/fields topic=/pr424/fields
+[inspection] started primary sub: /pr424/fields
+INFO:     127.0.0.1:39664 - "POST /api/topics/register HTTP/1.1" 200 OK
+[startup] auto-ping ok: agentcore
+[startup] auto-ping ok: channel
+[inspection] registered topic=/remote_control/mic format=audio/pcm-16k mcp_id=agentcore
+[ros2_bridge] subscribed mcp_id=__primary__#/remote_control/mic topic=/remote_control/mic
+[inspection] started primary sub: /remote_control/mic
+[inspection] registered topic=/remote_control/message format=data/json mcp_id=agentcore
+[ros2_bridge] subscribed mcp_id=__primary__#/remote_control/message topic=/remote_control/message
+[inspection] started primary sub: /remote_control/message
+[inspection] registered topic=/remote_control/audio format=audio/pcm-16k mcp_id=agentcore
+[ros2_bridge] subscribed mcp_id=__primary__#/remote_control/audio topic=/remote_control/audio
+[inspection] started primary sub: /remote_control/audio
+[inspection] registered topic=/remote_control/image format=image/jpeg mcp_id=agentcore
+[ros2_bridge] subscribed mcp_id=__primary__#/remote_control/image topic=/remote_control/image
+[inspection] started primary sub: /remote_control/image
+[inspection] registered topic=/remote_control/camera format=image/jpeg mcp_id=agentcore
+[ros2_bridge] subscribed mcp_id=__primary__#/remote_control/camera topic=/remote_control/camera
+[inspection] started primary sub: /remote_control/camera
+INFO:     172.25.0.1:52404 - "GET / HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /css/style.css HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/app.js?v=2 HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/auth.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/sidebar.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/activity-log.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/history.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/canvas.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/deploy-progress.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/motus-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/deploy-panel.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/detail-panel.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/monitor-mode.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/skills.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/solutions.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/account.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/network.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/channels.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/peers.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/mobile.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/performance.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/benchmark.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/qr-field.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/usage.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/config-options.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/activity-summary.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/agent-definition.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/toast.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/mic-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/camera-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/browser-source.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/session.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/topic-derive.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/teardown-chip.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/renderers/activity.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/renderers/text.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/renderers/registry.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/monitor-dashboard.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/workbench.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/handoff.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/qq-onboarding.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/benchmark-editor.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/benchmark-timeline.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/local-address.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/qrcode.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/renderers/json-util.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/renderers/image.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/renderers/video.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/renderers/audio.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/renderers/lidar.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/renderers/control.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/renderers/pointcloud.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /js/renderers/mapping.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /js/renderers/pose2d.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /js/renderers/skeleton.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /js/renderers/tactile.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/renderers/camera.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /js/renderers/kv-latest.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /api/deploying HTTP/1.1" 401 Unauthorized
+INFO:     172.25.0.1:52404 - "GET /api/auth/verify HTTP/1.1" 401 Unauthorized
+INFO:     172.25.0.1:52404 - "GET /api/auth/verify HTTP/1.1" 401 Unauthorized
+INFO:     172.25.0.1:52404 - "GET /api/canvas/tool-configs HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /api/config/update-channel HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "POST /api/canvas/claim-edit HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /api/network/reachable HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /api/account/rc-url HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /api/benchmark/available HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "GET /api/skills HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "GET /api/skills HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "POST /api/canvas/layout HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /api/config/auto-start HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /api/canvas/layout HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52618 - "POST /api/mcp/agentcore/ping HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52404 - "POST /api/mcp/channel/ping HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52428 - "GET /api/solutions/current HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /api/solutions/current HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52606 - "GET /api/config/project-running HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "POST /api/mcp/software-test/call HTTP/1.1" 404 Not Found
+[registry] fetching catalog from resource-center: https://motus.phanthy.com/api/images?channel=ga&acc_arch=none&cpu_arch=amd64
+[registry] resource-center fetch failed: <urlopen error [Errno -3] Temporary failure in name resolution>
+INFO:     172.25.0.1:52606 - "POST /api/drivers/sync HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /api/drivers HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52632 - "GET /api/topics HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /api/canvas/layout HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET / HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /css/style.css HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/app.js?v=2 HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/auth.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/sidebar.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/performance.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/deploy-panel.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/deploy-progress.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/motus-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/activity-log.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/detail-panel.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/monitor-mode.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/skills.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/solutions.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/account.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/history.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/network.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/channels.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/peers.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/benchmark.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/mobile.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/usage.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/agent-definition.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/canvas.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/config-options.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/qr-field.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/session.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/activity-summary.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/renderers/activity.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/renderers/text.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/renderers/registry.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/monitor-dashboard.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/handoff.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/workbench.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/qq-onboarding.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/toast.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/benchmark-editor.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/mic-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/benchmark-timeline.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/camera-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/browser-source.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/topic-derive.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/teardown-chip.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/renderers/json-util.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/qrcode.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/local-address.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/renderers/video.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/renderers/image.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/renderers/audio.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/renderers/lidar.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/renderers/control.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/renderers/pointcloud.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /js/renderers/mapping.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /js/renderers/skeleton.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /js/renderers/pose2d.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /js/renderers/tactile.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /js/renderers/camera.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /js/renderers/kv-latest.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /api/auth/verify HTTP/1.1" 401 Unauthorized
+INFO:     172.25.0.1:52388 - "GET /api/canvas/tool-configs HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /api/config/update-channel HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /api/network/reachable HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /api/account/rc-url HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /api/benchmark/available HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "GET /api/skills HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52564 - "GET /api/skills HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /api/topics HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "GET /api/canvas/layout HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /api/config/auto-start HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "GET /api/canvas/layout HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52616 - "POST /api/mcp/agentcore/ping HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52582 - "POST /api/mcp/channel/ping HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52388 - "GET /api/solutions/current HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /api/solutions/current HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /api/config/project-running HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52572 - "POST /api/mcp/software-test/call HTTP/1.1" 404 Not Found
+[registry] fetching catalog from resource-center: https://motus.phanthy.com/api/images?channel=ga&acc_arch=none&cpu_arch=amd64
+[registry] resource-center fetch failed: <urlopen error [Errno -3] Temporary failure in name resolution>
+INFO:     172.25.0.1:52388 - "POST /api/drivers/sync HTTP/1.1" 200 OK
+INFO:     172.25.0.1:52566 - "GET /api/drivers HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET / HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /css/style.css HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/app.js?v=2 HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/auth.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/sidebar.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/canvas.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/motus-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/history.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/detail-panel.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/activity-log.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/deploy-progress.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/monitor-mode.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/solutions.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/skills.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/account.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/network.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/qr-field.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/channels.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/config-options.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/toast.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/mic-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/camera-stream.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/browser-source.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/session.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/peers.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/topic-derive.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/mobile.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/teardown-chip.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/performance.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/benchmark.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/usage.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/agent-definition.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/deploy-panel.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/activity-summary.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/renderers/activity.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/renderers/text.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/renderers/registry.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/monitor-dashboard.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/workbench.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/handoff.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/local-address.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/qrcode.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/qq-onboarding.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/benchmark-editor.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/benchmark-timeline.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/renderers/json-util.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/renderers/video.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/renderers/image.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/renderers/audio.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/renderers/lidar.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/renderers/control.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/renderers/pointcloud.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /js/renderers/mapping.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /js/renderers/skeleton.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /js/renderers/pose2d.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /js/renderers/tactile.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54992 - "GET /js/renderers/camera.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /js/renderers/kv-latest.js HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /api/deploying HTTP/1.1" 401 Unauthorized
+INFO:     172.25.0.1:54808 - "GET /api/auth/verify HTTP/1.1" 401 Unauthorized
+INFO:     172.25.0.1:54808 - "GET /api/auth/verify HTTP/1.1" 401 Unauthorized
+INFO:     172.25.0.1:54992 - "GET /api/canvas/tool-configs HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /api/config/update-channel HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /api/network/reachable HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /api/account/rc-url HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /api/benchmark/available HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /api/skills HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "GET /api/skills HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /api/config/auto-start HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /api/canvas/layout HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "POST /api/mcp/agentcore/ping HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "POST /api/mcp/channel/ping HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /api/solutions/current HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54814 - "GET /api/solutions/current HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54986 - "POST /api/mcp/software-test/call HTTP/1.1" 404 Not Found
+INFO:     172.25.0.1:54808 - "GET /api/config/project-running HTTP/1.1" 200 OK
+[registry] fetching catalog from resource-center: https://motus.phanthy.com/api/images?channel=ga&acc_arch=none&cpu_arch=amd64
+[registry] resource-center fetch failed: <urlopen error [Errno -3] Temporary failure in name resolution>
+INFO:     172.25.0.1:54986 - "POST /api/drivers/sync HTTP/1.1" 200 OK
+INFO:     172.25.0.1:54808 - "GET /api/drivers HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55012 - "GET /api/topics HTTP/1.1" 200 OK
+INFO:     172.25.0.1:55000 - "GET /api/canvas/layout HTTP/1.1" 200 OK
