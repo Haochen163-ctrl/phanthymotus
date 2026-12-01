@@ -14,4 +14,3 @@ with sync_playwright() as p:
  page.wait_for_function("sockets.filter(s=>s.url.includes('/ws/bus/')).every(s=>s.readyState===3)&&urls.size===0")
  (out/'lifecycle.json').write_text(json.dumps({'websocketReconnect':True,'normalNavigationDeactivate':True,'busSocketsClosed':True,'blobUrlsReleased':True}))
  b.close()
-
