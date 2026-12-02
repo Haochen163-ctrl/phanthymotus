@@ -59,3 +59,58 @@ verify physical device bindings, atomic payload/header ownership, session change
 on reopen, sequence and clock semantics, then run four real RGB/VOP topics through
 preflight and validate actual inference, dropout/replug and timing/calibration.
 No SSH, deployment, CAN access or robot action was performed.
+
+## Connected field investigation, 2026-12-02
+
+Read-only SSH succeeded. Host is Ubuntu 22.04.5 x86_64 / RTX4060 8GiB,
+NVIDIA driver 570.195.03, not Jetson. Existing Core is the #424 site image;
+it was not changed. No running Perception container found. No site writes,
+robot actions, service restarts, canvas edits or camera opens were performed.
+
+Actual sources are RealSense ROS 4.56.4 camera_f/l/r, domain222,
+ROS_LOCALHOST_ONLY=1. Read-only device_info tied actual RealSense serials
+(front 262522073030, left 262322074813, right 262522071522) to firmware_update_id
+343223027043 / 343223024762 / 343323021103 respectively. USB by-id uses the
+latter namespace; this explains apparently different serials without guessing
+physical bindings. No operator lens-cover identity check was performed.
+A separate eight-second subscriber observed all three real JPEG streams,
+one publisher each, at least three samples each, age about 36–41 ms. Original
+headers camera_{f,l,r}_color_optical_frame lack motus.capture/1 provenance.
+This proves only native acquisition -> independent subscriber communication.
+
+Domain42 Core and Driver use rmw_fastrtps_cpp and loopback UDP DDS profile.
+No ALOHA JPEG topics or active camera_cards.py/camera_reader.py bridge found.
+The external bridge source exists under integrations/agilex_lab on the host;
+reader subscribes to domain222, camera_cards forwards original headers into
+/aloha_lab/camera/{front,left,right}/jpeg when running and enabled. Neither
+that source nor RealSense source has Git metadata. Exact PR replacing #580
+remains unproven; do not identify it from a relay title or image labels.
+
+Latest API HEADs: main #426 738058be85e5c6eba7d3349df65b1cb4ab507941;
+Driver #580 8242cffab75ec78a1b62ba4569e3ff4f71888d65;
+#588 8593b80389a976e558d187bdde8219f9b9527ce5;
+#598 9cafafc29d9ee7d8d4fa286733d59f42728d9fc4;
+#622 36340ccd14f0f4220a3dbd9630e41cf109fa814d. Updated #588 still forwards
+publisher.publish(message); it cannot generate upstream acquisition identity.
+
+A local opt-in, exact-source-hash-pinned RealSense acquisition patch is pushed
+to the personal Driver codex/piper-426-compat branch at d8aab2f5 (preceded by
+bec62853). Review agilex/piper/deploy/pr426_realsense_capture/README.md for
+source hashes, physical binding evidence, exact backup/build-only commands,
+resource impact, boundaries and rollback. It records provenance in the raw
+sensor callback and retires it at sensor close, rather than inventing it in
+the JPEG relay. timestamp_source is host_read, not exposure. device_id is
+fixed-width ASCII-hex encoding of the device-reported serial, not path hash.
+Default behavior remains disabled unless MOTUS_CAPTURE_V1=1.
+
+This round: existing main preflight/VOP/consistency regressions rerun: 91 passed.
+Native C++ lifecycle helper compiled with C++14 -Wall -Wextra -Werror and passed;
+exact-source application and changed-source refusal passed; emitted native tag
+accepted by this repository's capture_identity. Full ROS/RealSense build remains
+unverified: local Docker unavailable, WSL access denied. Driver Python camera
+suite cannot collect on Windows (missing POSIX fcntl). Site build writes require
+this round's confirmation. No VOP real inference, four-topic preflight, Core /
+Monitor transport, camera interruption/reopen or retired-session field rejection
+has passed. No rig_json generated, fake calibration/depth supplied, or official
+PR updated/commented. Test deployment is not yet prepared; next proposal is a
+private native source-copy build, with no services/images/config/canvas replaced.
