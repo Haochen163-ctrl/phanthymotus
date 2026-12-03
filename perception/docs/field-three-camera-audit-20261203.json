@@ -1,0 +1,1134 @@
+{
+  "date": "2026-12-03",
+  "physical_mapping": [
+    {
+      "role": "top",
+      "sdk_serial": "262522073030",
+      "evidence": "user-identified label photo",
+      "attachment": "64e152c932ea2fb0c16437367048230d.jpg"
+    },
+    {
+      "role": "left_wrist",
+      "sdk_serial": "262322074813",
+      "evidence": "user-identified label photo",
+      "attachment": "a11496ea1f1f17a49006ee419e86ed89.jpg"
+    },
+    {
+      "role": "right_wrist",
+      "sdk_serial": "262522071522",
+      "evidence": "user-identified label photo",
+      "attachment": "af391759d48c24345a195f1fb51d0d29.jpg"
+    }
+  ],
+  "raw_before_start": {
+    "domain": 222,
+    "topics": {
+      "/camera_f/color/image_raw/compressed": {
+        "count": 283,
+        "samples": [
+          {
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_sec": 1796296295,
+            "stamp_nanosec": 991173828,
+            "receive_ns": 1796296296233923500,
+            "age_ms": 242.749672,
+            "sha256": "d7c82d6e49abb6302d27d748f6c49bbac8124aaec3071afd2d7f2a031037b0b2",
+            "bytes": 54282,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_sec": 1796296296,
+            "stamp_nanosec": 31269287,
+            "receive_ns": 1796296296268565958,
+            "age_ms": 237.296671,
+            "sha256": "d2cece6fa279753a9e310d069e176be2b64f24138fbd8eca9ce3b9e4179beb6c",
+            "bytes": 54146,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_sec": 1796296296,
+            "stamp_nanosec": 71364746,
+            "receive_ns": 1796296296296030811,
+            "age_ms": 224.666065,
+            "sha256": "d384b5964cece10c26710b577a753ebb207ffa03cff1c4ab4b5f944cdc443667",
+            "bytes": 54210,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_sec": 1796296296,
+            "stamp_nanosec": 111460449,
+            "receive_ns": 1796296296327569044,
+            "age_ms": 216.108595,
+            "sha256": "76edb2511f9480d3ea17335ed460dcbca013e01c26b8dfed93a46e5e84fa1033",
+            "bytes": 54470,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_sec": 1796296296,
+            "stamp_nanosec": 151555908,
+            "receive_ns": 1796296296366722266,
+            "age_ms": 215.166358,
+            "sha256": "9a0a8dd14f6cfe1769071efe00d490dda269250d63647af122e99ec95d86e9f1",
+            "bytes": 54211,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_sec": 1796296296,
+            "stamp_nanosec": 191651367,
+            "receive_ns": 1796296296400679257,
+            "age_ms": 209.02789,
+            "sha256": "6155b62f8f7b4cba4f37159b6a6bda5300932eea5e9a79e9cdff1e2038574344",
+            "bytes": 54227,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          }
+        ],
+        "publishers": [
+          {
+            "node": "camera_f",
+            "namespace": "/",
+            "reliability": "ReliabilityPolicy.RELIABLE",
+            "durability": "DurabilityPolicy.TRANSIENT_LOCAL"
+          }
+        ],
+        "subscribers": [
+          {
+            "node": "piper_ccy_readonly_capture_108813",
+            "namespace": "/"
+          },
+          {
+            "node": "pr426_readonly_chain_audit",
+            "namespace": "/"
+          },
+          {
+            "node": "bottle_transfer_preview_readonly",
+            "namespace": "/"
+          }
+        ],
+        "receive_hz": 29.982380289660938,
+        "age_ms_summary": {
+          "min": -76.76074,
+          "median": 3.604022,
+          "max": 242.749672
+        }
+      },
+      "/camera_l/color/image_raw/compressed": {
+        "count": 300,
+        "samples": [
+          {
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_sec": 1796296295,
+            "stamp_nanosec": 658378906,
+            "receive_ns": 1796296295633183050,
+            "age_ms": -25.195856,
+            "sha256": "f856b1ae213dac7fa127d81e681ef6bba7858762666ab998531320101610f3b8",
+            "bytes": 42138,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_sec": 1796296295,
+            "stamp_nanosec": 689186279,
+            "receive_ns": 1796296295666637797,
+            "age_ms": -22.548482,
+            "sha256": "b23338722ad6bccadba1b2098c8f42ced8ec36882f52e2482efde767629f9ab8",
+            "bytes": 42077,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_sec": 1796296295,
+            "stamp_nanosec": 719993896,
+            "receive_ns": 1796296295703252005,
+            "age_ms": -16.741891,
+            "sha256": "9e5a7bacb5f70d2143edc57195d60b09e5c5be1a1e6ca8a624d1a3d7369d1b02",
+            "bytes": 42162,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_sec": 1796296295,
+            "stamp_nanosec": 750801514,
+            "receive_ns": 1796296295735902466,
+            "age_ms": -14.899048,
+            "sha256": "c7d9839ef83dfe67bca5d1ee369f2acd48a9912edce0c5718446270ffceae239",
+            "bytes": 42283,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_sec": 1796296295,
+            "stamp_nanosec": 781608887,
+            "receive_ns": 1796296295769885287,
+            "age_ms": -11.7236,
+            "sha256": "3d890d5b96eaca6e013a6942bc2a5ea66b8a114c2d6be596f2d602bcd2a06c40",
+            "bytes": 42187,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          },
+          {
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_sec": 1796296295,
+            "stamp_nanosec": 812416504,
+            "receive_ns": 1796296295802280355,
+            "age_ms": -10.136149,
+            "sha256": "773334c3455df9cd40b3700d4611618cf10eb178583a6206c21316cb1d274b85",
+            "bytes": 42203,
+            "format": "rgb8; jpeg compressed bgr8",
+            "jpeg_envelope": true
+          }
+        ],
+        "publishers": [
+          {
+            "node": "camera_l",
+            "namespace": "/",
+            "reliability": "ReliabilityPolicy.RELIABLE",
+            "durability": "DurabilityPolicy.TRANSIENT_LOCAL"
+          }
+        ],
+        "subscribers": [
+          {
+            "node": "piper_ccy_readonly_capture_108813",
+            "namespace": "/"
+          },
+          {
+            "node": "pr426_readonly_chain_audit",
+            "namespace": "/"
+          },
+          {
+            "node": "bottle_transfer_preview_readonly",
+            "namespace": "/"
+          }
+        ],
+        "receive_hz": 29.9664824693136,
+        "age_ms_summary": {
+          "min": -25.195856,
+          "median": 43.9901,
+          "max": 83.119144
+        }
+      },
+      "/camera_r/color/image_raw/compressed": {
+        "count": 0,
+        "samples": [],
+        "publishers": [],
+        "subscribers": [
+          {
+            "node": "piper_ccy_readonly_capture_108813",
+            "namespace": "/"
+          },
+          {
+            "node": "pr426_readonly_chain_audit",
+            "namespace": "/"
+          },
+          {
+            "node": "bottle_transfer_preview_readonly",
+            "namespace": "/"
+          }
+        ],
+        "receive_hz": null,
+        "age_ms_summary": null
+      }
+    }
+  },
+  "right_after_start": {
+    "real_right_proof": {
+      "source": {
+        "domain": 222,
+        "topic": "/pr426_right_live/camera_r/color/image_raw/compressed",
+        "count": 120,
+        "samples": [
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6708|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298217929790430,
+            "receive_ns": 1796298217934193670,
+            "sha256": "bcf6610f678df32e1eba19c258ff4ce7262f23544665b83c15d1fefeeb780596",
+            "bytes": 79955
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6709|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298217996559115,
+            "receive_ns": 1796298218001958268,
+            "sha256": "33c6e7c7b896c8f4b5e35e039f157e70973b04f6442515f0aa4f5107bff5977e",
+            "bytes": 80029
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6710|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218063076381,
+            "receive_ns": 1796298218067080852,
+            "sha256": "cd8deca037e766f28fbd2fe479319c9cab8945030cb3d5dfeaf35555ba8e7d8f",
+            "bytes": 80035
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6711|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218129932207,
+            "receive_ns": 1796298218134525079,
+            "sha256": "446a7f626e521358a9b5f19a300e5909338edd0f0c98705a234daba01dfc9496",
+            "bytes": 80015
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6712|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218196403604,
+            "receive_ns": 1796298218199378840,
+            "sha256": "8ab11f63bad04ef4600e973ecb13eba78aa2b7fab1c30e6014fe50f6d22b7075",
+            "bytes": 80078
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6713|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218263276884,
+            "receive_ns": 1796298218266673954,
+            "sha256": "a0fbd2c8319005e3fb8d8f45e8351bf8f5b8b2701f49248fa80bf63122a696dd",
+            "bytes": 79977
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6714|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218330147851,
+            "receive_ns": 1796298218333275396,
+            "sha256": "fe6a61ce2263da6ac8d3c2c908ca0823040b75281a81b7ec647439cdcefadcd1",
+            "bytes": 79974
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6715|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218396737839,
+            "receive_ns": 1796298218400846272,
+            "sha256": "0de0deab58a923fa7a9b2d0f8a7ff0bcf19ee074d86aace6e9ab1458cdb62cb3",
+            "bytes": 80082
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6716|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218463599934,
+            "receive_ns": 1796298218468163148,
+            "sha256": "1b82ca22f8b450168599aeef81c8b28a9d863c69a023954a88531d53394f5247",
+            "bytes": 80016
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6717|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218530067206,
+            "receive_ns": 1796298218533819613,
+            "sha256": "c2810f9ebef5809f31614ff03b31c8e0becfc9bc3e6332c3ac111ede567b6a73",
+            "bytes": 80051
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6718|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218596845423,
+            "receive_ns": 1796298218601284236,
+            "sha256": "0a775ee3a9705c6a512215c5ad016e24f76fc7f4d2f2209987c334b8789bb707",
+            "bytes": 80117
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6719|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218663563878,
+            "receive_ns": 1796298218666584981,
+            "sha256": "a8fe46da8f7d6a7cb7b6f0c8bf822500018c73dcea271af626f4607d6fc33527",
+            "bytes": 79885
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6720|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218729978095,
+            "receive_ns": 1796298218734242881,
+            "sha256": "67a6059dea3449790e4cbbac541713721d9160a5de6e0524ad9ee55bb80ab16f",
+            "bytes": 79914
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6721|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218796710887,
+            "receive_ns": 1796298218799448132,
+            "sha256": "21059542a8038c9a0de9eb5df69cf4da4d14cbe75a37b5b2cdb19f163f483074",
+            "bytes": 80047
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6722|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218863435969,
+            "receive_ns": 1796298218865900445,
+            "sha256": "8fefb53514a3f79b8ab7c2eeb46acc6d7e398872703627ad369ed2437b0336e3",
+            "bytes": 79996
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6723|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218930227648,
+            "receive_ns": 1796298218933498524,
+            "sha256": "4aa0fec58a350c279eca97435e3ad509ca2f00c37def7462552d2432caf2759e",
+            "bytes": 79990
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6724|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218996962155,
+            "receive_ns": 1796298219000883462,
+            "sha256": "abf5abeb2d8c1e6b64dc1e14dbf013d849b06daf001941f1ec54b16e3df52f78",
+            "bytes": 80106
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6725|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298219063901017,
+            "receive_ns": 1796298219068024875,
+            "sha256": "59b9337ca992dcacc27c8e575f6c9b6e13835442e2844a3138a51ab84c6606db",
+            "bytes": 80061
+          }
+        ],
+        "publishers": [
+          {
+            "node": "camera_r",
+            "namespace": "/pr426_right_live"
+          }
+        ]
+      },
+      "output": {
+        "domain": 42,
+        "topic": "/piper_workstation_test/piper/three_view/right_wrist_live",
+        "count": 120,
+        "samples": [
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6708|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298217929790430,
+            "receive_ns": 1796298217933804521,
+            "sha256": "bcf6610f678df32e1eba19c258ff4ce7262f23544665b83c15d1fefeeb780596",
+            "bytes": 79955
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6709|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298217996559115,
+            "receive_ns": 1796298218001622901,
+            "sha256": "33c6e7c7b896c8f4b5e35e039f157e70973b04f6442515f0aa4f5107bff5977e",
+            "bytes": 80029
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6710|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218063076381,
+            "receive_ns": 1796298218066822255,
+            "sha256": "cd8deca037e766f28fbd2fe479319c9cab8945030cb3d5dfeaf35555ba8e7d8f",
+            "bytes": 80035
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6711|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218129932207,
+            "receive_ns": 1796298218134126274,
+            "sha256": "446a7f626e521358a9b5f19a300e5909338edd0f0c98705a234daba01dfc9496",
+            "bytes": 80015
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6712|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218196403604,
+            "receive_ns": 1796298218199095201,
+            "sha256": "8ab11f63bad04ef4600e973ecb13eba78aa2b7fab1c30e6014fe50f6d22b7075",
+            "bytes": 80078
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6713|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218263276884,
+            "receive_ns": 1796298218266438137,
+            "sha256": "a0fbd2c8319005e3fb8d8f45e8351bf8f5b8b2701f49248fa80bf63122a696dd",
+            "bytes": 79977
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6714|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218330147851,
+            "receive_ns": 1796298218332771402,
+            "sha256": "fe6a61ce2263da6ac8d3c2c908ca0823040b75281a81b7ec647439cdcefadcd1",
+            "bytes": 79974
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6715|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218396737839,
+            "receive_ns": 1796298218400126269,
+            "sha256": "0de0deab58a923fa7a9b2d0f8a7ff0bcf19ee074d86aace6e9ab1458cdb62cb3",
+            "bytes": 80082
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6716|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218463599934,
+            "receive_ns": 1796298218467668703,
+            "sha256": "1b82ca22f8b450168599aeef81c8b28a9d863c69a023954a88531d53394f5247",
+            "bytes": 80016
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6717|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218530067206,
+            "receive_ns": 1796298218533234702,
+            "sha256": "c2810f9ebef5809f31614ff03b31c8e0becfc9bc3e6332c3ac111ede567b6a73",
+            "bytes": 80051
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6718|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218596845423,
+            "receive_ns": 1796298218600745833,
+            "sha256": "0a775ee3a9705c6a512215c5ad016e24f76fc7f4d2f2209987c334b8789bb707",
+            "bytes": 80117
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6719|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218663563878,
+            "receive_ns": 1796298218666102519,
+            "sha256": "a8fe46da8f7d6a7cb7b6f0c8bf822500018c73dcea271af626f4607d6fc33527",
+            "bytes": 79885
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6720|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218729978095,
+            "receive_ns": 1796298218733969213,
+            "sha256": "67a6059dea3449790e4cbbac541713721d9160a5de6e0524ad9ee55bb80ab16f",
+            "bytes": 79914
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6721|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218796710887,
+            "receive_ns": 1796298218798979335,
+            "sha256": "21059542a8038c9a0de9eb5df69cf4da4d14cbe75a37b5b2cdb19f163f483074",
+            "bytes": 80047
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6722|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218863435969,
+            "receive_ns": 1796298218865663903,
+            "sha256": "8fefb53514a3f79b8ab7c2eeb46acc6d7e398872703627ad369ed2437b0336e3",
+            "bytes": 79996
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6723|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218930227648,
+            "receive_ns": 1796298218933197137,
+            "sha256": "4aa0fec58a350c279eca97435e3ad509ca2f00c37def7462552d2432caf2759e",
+            "bytes": 79990
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6724|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298218996962155,
+            "receive_ns": 1796298219000535586,
+            "sha256": "abf5abeb2d8c1e6b64dc1e14dbf013d849b06daf001941f1ec54b16e3df52f78",
+            "bytes": 80106
+          },
+          {
+            "frame_id": "motus.capture/1|realsense_262522071522|camera_r_color_optical_frame|acb936b5a4ddc68877deef979d1a1d67|6725|host_read|32363235323230373135323200000000",
+            "stamp_ns": 1796298219063901017,
+            "receive_ns": 1796298219067520055,
+            "sha256": "59b9337ca992dcacc27c8e575f6c9b6e13835442e2844a3138a51ab84c6606db",
+            "bytes": 80061
+          }
+        ],
+        "publishers": [
+          {
+            "node": "piper_three_view_piper_workstation_test",
+            "namespace": "/"
+          }
+        ]
+      }
+    },
+    "exact_sample_matches": 18
+  },
+  "relay_before_capture_start": {
+    "test": "actual588_transient_relay_only",
+    "results": [
+      {
+        "role": "relay",
+        "exit": 0,
+        "records": [
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "7146684ac15584fc630e46d189e4ec86f164bce3c0294aa1e2ff395273cee01e",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236761472168
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "5c0c102ea1d451aeef6d5d8e1a6ab701a341284097e1d64d2c40c5c273de7559",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236794828369
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "e5dfb1a17e0b7dfcce01ccc28404c87efe1708beb1a9412cee1fe91007f43ca7",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236828184570
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "488a435290fba6615d01b041f6373174ddf208d65d69b442efcfb8172ec48fdf",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236861541016
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "66e6ddc798a9c187b6396eccff6d6782d1d632168a1b9b6cdcb89609d14568cb",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236894897217
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "08afd8fef77a14f4c5afa023b52250b1d3f255a2173385259744cc77814a5f63",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236928253418
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "4f4c8ae5bfeb317f03de0ff4117dc2c2a5a27caef2ce7a5f43d881296379bb43",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236961609619
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "00a19d4ad6efca3b6e1d8611229c35d03a463ef4a9434af468c7cb6fb56fd569",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236994965820
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "45c7dce6684bfff8c5eabd227f18257503ca3a4c7b03ac62e9b1f3a63cb057d7",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237028322021
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "2d3d5ef7054908a4b2debb0d0f60bcdffe88a18d17d4210bf4396788f2642151",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237061570801
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "d713c80145d91fe110a0ab8ec361b7c6e965761952a586505d6a9db0008cadab",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237094819580
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "5e9a7f4e6ad20dc35c9f5836a3d57757913d1527f49121a4e28be30a65831945",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237128068359
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "a845fa36c9005db9862a3aa42d5dbc67763591808f1a99e211fd91efc925ff71",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237161317139
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "eb7a1653ecdd3ed36b2ea4e029fef754030ac7d8da523552d8f92bd402f72c6f",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237194565918
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "b77337829a261e6957a22ddaf81afc32f135ee777020823fb3cbe562ebc61ab0",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237227814697
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "ec650b1e69cdf864a0dea6da38d830f641d6380b6cf9ce6ed9b16c61ba34adfd",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237261063477
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "18e3dfb733208e82842eeadd1a4fef81fb14dbdcd877572b661e151eaa8ac45e",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237294312256
+          },
+          {
+            "kind": "source",
+            "view": "front",
+            "sha256": "e839c7d2159e41e8cdc2167c1a0a65301533b1a89c9d3d77aaa94608352b854d",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237327561035
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "863437dffc18a7a2532bb063910ab2bd4a175655b925299188bd82b8c0c1480d",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237618972656
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "cb68feacb739818588c2338967c68461baff8e16ef62932408ba98d485e76bce",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237653661377
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "63125c7dbfea5af3d1d50cc75372a61d6feaea885f6199e638b60d8699c1ce6d",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237688350342
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "431d289ceea86ad0acde7bf3c61e8881403b8ec7f68e50345d11e47cf9f0a182",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237723039307
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "4bd8a4ca98683941bb4e2aef9e89aa4b01b8efb9953e122e18bebcf63eb58e86",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237757728271
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "494ed98e9c1a764462045b2465087daac07797b07333cfd3b750631ea6fd49ef",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237792383789
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "159fda18315c4fb0644cdda7b9e86cf098143e2e9c792e4fe3842a4045acdf6c",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237823982666
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "0ff13323f424c5cd55491a40d38567481777e1b8cb415efc203faa7334c9ce50",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237855581787
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "0139c61a295ca8686d38111a5ce86cdb78e427c3a4d4bb53b48fb09eef3621ad",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237887180664
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "ae096b046b11609a863d2ff696739e023de6f531dc5ba69169e48c486115f5f6",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237918779785
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "0f4dbfe5c26aaa3558f78cca3dfdd9bb87729da9121ddff2a133be677c9839ad",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237950378662
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "64ffe4137b96c0d742cb23367a2b053e2001988782bb2a0d98fa053eb902d2fb",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237981977783
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "d7dca1226baffa4eed3ab0c5ed74fc21dee8c8a9f96c773ed4492a3efb1d28cb",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238013576660
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "eac14b41304bc93ad244cbaaac45427559029c0138fca1a6b68f7dc9f0553b28",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238045175537
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "c2e48ec66374a62df84119b043bf92f90f4b7e7d30b220514a76880ef87b7d91",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238076774658
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "dfc8f48c4ff2721e6436a78229e7cb4d7fe64109f0747aff90a221d1202a3aa2",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238108373535
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "da9a60346af68a1622f281e1166fe1a0e868bcbc85f3f880c2d6c8aea403e8a6",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238139972656
+          },
+          {
+            "kind": "source",
+            "view": "left",
+            "sha256": "827eca8afedb96abc927e012c1819db6cb0a843084e9885fd340ecde52aed903",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238171571533
+          },
+          {
+            "kind": "relay_summary",
+            "info": {
+              "state": "running",
+              "views": {
+                "front": {
+                  "source_topic": "/camera_f/color/image_raw/compressed",
+                  "topic": "/piper_workstation_test/piper/three_view/front_live",
+                  "relayed": 325,
+                  "dropped": {},
+                  "age_ms": 10
+                },
+                "left": {
+                  "source_topic": "/camera_l/color/image_raw/compressed",
+                  "topic": "/piper_workstation_test/piper/three_view/left_wrist_live",
+                  "relayed": 301,
+                  "dropped": {},
+                  "age_ms": 9
+                },
+                "right": {
+                  "source_topic": "/camera_r/color/image_raw/compressed",
+                  "topic": "/piper_workstation_test/piper/three_view/right_wrist_live",
+                  "relayed": 0,
+                  "dropped": {},
+                  "age_ms": null
+                }
+              }
+            }
+          }
+        ],
+        "stderr": ""
+      },
+      {
+        "role": "observer",
+        "exit": 0,
+        "records": [
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "7146684ac15584fc630e46d189e4ec86f164bce3c0294aa1e2ff395273cee01e",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236761472168
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "5c0c102ea1d451aeef6d5d8e1a6ab701a341284097e1d64d2c40c5c273de7559",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236794828369
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "e5dfb1a17e0b7dfcce01ccc28404c87efe1708beb1a9412cee1fe91007f43ca7",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236828184570
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "488a435290fba6615d01b041f6373174ddf208d65d69b442efcfb8172ec48fdf",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236861541016
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "66e6ddc798a9c187b6396eccff6d6782d1d632168a1b9b6cdcb89609d14568cb",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236894897217
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "08afd8fef77a14f4c5afa023b52250b1d3f255a2173385259744cc77814a5f63",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236928253418
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "4f4c8ae5bfeb317f03de0ff4117dc2c2a5a27caef2ce7a5f43d881296379bb43",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236961609619
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "00a19d4ad6efca3b6e1d8611229c35d03a463ef4a9434af468c7cb6fb56fd569",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297236994965820
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "45c7dce6684bfff8c5eabd227f18257503ca3a4c7b03ac62e9b1f3a63cb057d7",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237028322021
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "2d3d5ef7054908a4b2debb0d0f60bcdffe88a18d17d4210bf4396788f2642151",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237061570801
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "d713c80145d91fe110a0ab8ec361b7c6e965761952a586505d6a9db0008cadab",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237094819580
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "5e9a7f4e6ad20dc35c9f5836a3d57757913d1527f49121a4e28be30a65831945",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237128068359
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "a845fa36c9005db9862a3aa42d5dbc67763591808f1a99e211fd91efc925ff71",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237161317139
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "eb7a1653ecdd3ed36b2ea4e029fef754030ac7d8da523552d8f92bd402f72c6f",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237194565918
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "b77337829a261e6957a22ddaf81afc32f135ee777020823fb3cbe562ebc61ab0",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237227814697
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "ec650b1e69cdf864a0dea6da38d830f641d6380b6cf9ce6ed9b16c61ba34adfd",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237261063477
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "18e3dfb733208e82842eeadd1a4fef81fb14dbdcd877572b661e151eaa8ac45e",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237294312256
+          },
+          {
+            "kind": "output",
+            "view": "front",
+            "sha256": "e839c7d2159e41e8cdc2167c1a0a65301533b1a89c9d3d77aaa94608352b854d",
+            "frame_id": "camera_f_color_optical_frame",
+            "stamp_ns": 1796297237327561035
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "863437dffc18a7a2532bb063910ab2bd4a175655b925299188bd82b8c0c1480d",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237618972656
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "cb68feacb739818588c2338967c68461baff8e16ef62932408ba98d485e76bce",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237653661377
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "63125c7dbfea5af3d1d50cc75372a61d6feaea885f6199e638b60d8699c1ce6d",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237688350342
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "431d289ceea86ad0acde7bf3c61e8881403b8ec7f68e50345d11e47cf9f0a182",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237723039307
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "4bd8a4ca98683941bb4e2aef9e89aa4b01b8efb9953e122e18bebcf63eb58e86",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237757728271
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "494ed98e9c1a764462045b2465087daac07797b07333cfd3b750631ea6fd49ef",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237792383789
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "159fda18315c4fb0644cdda7b9e86cf098143e2e9c792e4fe3842a4045acdf6c",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237823982666
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "0ff13323f424c5cd55491a40d38567481777e1b8cb415efc203faa7334c9ce50",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237855581787
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "0139c61a295ca8686d38111a5ce86cdb78e427c3a4d4bb53b48fb09eef3621ad",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237887180664
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "ae096b046b11609a863d2ff696739e023de6f531dc5ba69169e48c486115f5f6",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237918779785
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "0f4dbfe5c26aaa3558f78cca3dfdd9bb87729da9121ddff2a133be677c9839ad",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237950378662
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "64ffe4137b96c0d742cb23367a2b053e2001988782bb2a0d98fa053eb902d2fb",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297237981977783
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "d7dca1226baffa4eed3ab0c5ed74fc21dee8c8a9f96c773ed4492a3efb1d28cb",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238013576660
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "eac14b41304bc93ad244cbaaac45427559029c0138fca1a6b68f7dc9f0553b28",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238045175537
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "c2e48ec66374a62df84119b043bf92f90f4b7e7d30b220514a76880ef87b7d91",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238076774658
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "dfc8f48c4ff2721e6436a78229e7cb4d7fe64109f0747aff90a221d1202a3aa2",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238108373535
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "da9a60346af68a1622f281e1166fe1a0e868bcbc85f3f880c2d6c8aea403e8a6",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238139972656
+          },
+          {
+            "kind": "output",
+            "view": "left",
+            "sha256": "827eca8afedb96abc927e012c1819db6cb0a843084e9885fd340ecde52aed903",
+            "frame_id": "camera_l_color_optical_frame",
+            "stamp_ns": 1796297238171571533
+          },
+          {
+            "kind": "observer_summary",
+            "counts": {
+              "front": 325,
+              "left": 301
+            }
+          }
+        ],
+        "stderr": ""
+      }
+    ]
+  },
+  "core_monitor": [
+    {
+      "core_topics_have_right": true
+    },
+    {
+      "core_ws": [
+        {
+          "type": "meta",
+          "topic": "/piper_workstation_test/piper/three_view/right_wrist_live",
+          "format": "image/jpeg"
+        },
+        {
+          "binary": true,
+          "bytes": 80070,
+          "sha256": "3d4dbb065ed3d73186c056bee01a25ece1d415da8234f371adc4e7992cad969f",
+          "jpeg": true
+        },
+        {
+          "binary": true,
+          "bytes": 79917,
+          "sha256": "be7329f86f2ad4a79dc171cc5e8b87c48beb3282c6129df28632ce46f86a38c2",
+          "jpeg": true
+        }
+      ]
+    }
+  ],
+  "right_session_before_reopen": {
+    "camera_id": "realsense_262522071522",
+    "optical_frame_id": "camera_r_color_optical_frame",
+    "capture_session_id": "3bfd00b349e74fcc4d677245765c4693",
+    "frame_sequence": 1917,
+    "timestamp_source": "host_read",
+    "device_id": "32363235323230373135323200000000",
+    "frame_valid": true
+  },
+  "right_session_after_reopen": {
+    "camera_id": "realsense_262522071522",
+    "optical_frame_id": "camera_r_color_optical_frame",
+    "capture_session_id": "acb936b5a4ddc68877deef979d1a1d67",
+    "frame_sequence": 6708,
+    "timestamp_source": "host_read",
+    "device_id": "32363235323230373135323200000000",
+    "frame_valid": true
+  },
+  "image_files_saved": false
+}
