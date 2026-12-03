@@ -1,3 +1,4 @@
+import { crossViewInputs } from './cross-view-ports.js';
 /**
  * canvas.js — Orchestration canvas with zoom/pan support.
  *
@@ -2613,8 +2614,19 @@ async function _fetchTopicsFromDriver(card, inputTopics, { force = false } = {})
     // for the input it was derived from, and without this the cache could never
     // be told apart from a still-correct one — see _revalidateDerivedTopics.
     card.topicOutFrom = want;
+    let inputShapeChanged = false;
+    if (card.toolName === 'cross_view_object_consistency') {
+      const config = await fetchInstanceConfig(card.mcpId, card.toolName, card.id);
+      if (card._topicFetchToken !== token) return;
+      const nextInputs = parsed.state === 'running' ? parsed.topic_in
+        : crossViewInputs(card.toolName, config, card.topicIn);
+      if (Array.isArray(nextInputs)) {
+        inputShapeChanged = JSON.stringify(card.topicIn) !== JSON.stringify(nextInputs);
+        card.topicIn = nextInputs;
+      }
+    }
     const outPorts = [...card.el.querySelectorAll('.canvas-port.out')];
-    const shapeChanged = outPorts.length !== topicOut.length || topicOut.some((t, i) =>
+    const shapeChanged = inputShapeChanged || outPorts.length !== topicOut.length || topicOut.some((t, i) =>
       outPorts[i]?.dataset.format !== (t.format || ''));
     card.topicOut = topicOut;
     if (shapeChanged) {

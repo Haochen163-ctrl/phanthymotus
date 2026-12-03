@@ -5,6 +5,7 @@ Only observed motus.capture/1 identities can produce a candidate rig.
 """
 import argparse
 from collections import Counter, OrderedDict
+from itertools import product
 import json
 import math
 import time
@@ -14,17 +15,19 @@ from utils.frame_source import capture_identity, source_header
 
 class Audit:
     def __init__(self, topics, max_age_ms):
-        if len(set(topics.values())) != 4:
-            raise ValueError("four distinct RGB/Objects topics required")
+        self.sides = "abc" if any(k.startswith("c_") for k in topics) else "ab"
+        required = {s+"_"+r for s in self.sides for r in ("rgb", "objects")}
+        if set(topics) != required or len(set(topics.values())) != len(required):
+            raise ValueError("two or three distinct RGB/Objects topic pairs required")
         if not math.isfinite(max_age_ms) or not 0 < max_age_ms <= 10000:
             raise ValueError("max_age_ms must be in (0, 10000]")
         self.topics, self.age = topics, max_age_ms
         self.errors = Counter()
         self.frames = {key: OrderedDict() for key in topics}
         self.identities = {}
-        self.retired = {side: set() for side in "ab"}
+        self.retired = {side: set() for side in self.sides}
         self.progress = {}
-        self.matched = {side: set() for side in "ab"}
+        self.matched = {side: set() for side in self.sides}
 
     def invalidate(self, key, reason):
         self.errors[key + ":" + reason] += 1
@@ -100,21 +103,23 @@ class Audit:
 
     def report(self, now_ns, max_offset_ms):
         fresh = {side: [token for token in self.matched[side]
-                       if 0 <= (now_ns - token[1]) / 1e6 <= self.age] for side in "ab"}
-        bindings = [self.identities.get(side) for side in "ab"]
-        distinct = (all(bindings) and bindings[0][0][0] != bindings[1][0][0]
-                    and bindings[0][0][1] != bindings[1][0][1])
-        skew = min((abs(a[1] - b[1]) / 1e6 for a in fresh["a"] for b in fresh["b"]), default=None)
+                       if 0 <= (now_ns - token[1]) / 1e6 <= self.age] for side in self.sides}
+        bindings = [self.identities.get(side) for side in self.sides]
+        distinct = (all(bindings) and len({b[0][0] for b in bindings}) == len(bindings)
+                    and len({b[0][1] for b in bindings}) == len(bindings))
+        skew = min(((max(t[1] for t in group)-min(t[1] for t in group))/1e6
+                    for group in product(*(fresh[s] for s in self.sides))), default=None)
         ready = bool(distinct and skew is not None and skew <= max_offset_ms)
         result = dict(ready=ready, errors=dict(self.errors),
-                      current_rgb_vop_matches={s: len(fresh[s]) for s in "ab"},
+                      current_rgb_vop_matches={s: len(fresh[s]) for s in self.sides},
                       nearest_host_timestamp_offset_ms=skew,
                       exposure_sync_verified=False, calibration_verified=False)
         if ready:
             result["rig_candidate"] = dict(
                 camera_ids=[binding[0][0] for binding in bindings],
                 device_ids=[binding[0][1] for binding in bindings],
-                topics={s: {r: self.topics[s + "_" + r] for r in ("rgb", "objects")} for s in "ab"},
+                optical_frame_ids=[binding[0][2] for binding in bindings],
+                topics={s: {r: self.topics[s + "_" + r] for r in ("rgb", "objects")} for s in self.sides},
                 max_age_ms=self.age, max_time_offset_ms=max_offset_ms)
         return result
 
@@ -123,6 +128,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("a_rgb", "a_objects", "b_rgb", "b_objects"):
         parser.add_argument("--" + key.replace("_", "-"), required=True)
+    for key in ("c_rgb", "c_objects"):
+        parser.add_argument("--" + key.replace("_", "-"))
     parser.add_argument("--seconds", type=float, default=15)
     parser.add_argument("--max-age-ms", type=float, required=True)
     parser.add_argument("--max-offset-ms", type=float, required=True,
@@ -133,6 +140,10 @@ def main():
     if not math.isfinite(args.max_offset_ms) or not 0 < args.max_offset_ms < args.max_age_ms:
         parser.error("require 0 < max-offset-ms < max-age-ms")
     topics = {key: getattr(args, key) for key in ("a_rgb", "a_objects", "b_rgb", "b_objects")}
+    if bool(args.c_rgb) != bool(args.c_objects):
+        parser.error("both --c-rgb and --c-objects required for three views")
+    if args.c_rgb:
+        topics.update(c_rgb=args.c_rgb, c_objects=args.c_objects)
     audit = Audit(topics, args.max_age_ms)
     import rclpy
     from rclpy.node import Node

@@ -1,5 +1,6 @@
 """Read-only dual RGB/depth and VOP consistency processor."""
-from collections import OrderedDict, deque
+from collections import OrderedDict
+from itertools import combinations, product
 import json
 import math
 import re
@@ -36,17 +37,32 @@ class Synchronizer:
         self.device_ids = config.get("device_ids")
         self.live_capture = self.device_ids is not None
         if self.live_capture and (not isinstance(self.device_ids, list)
-                or len(self.device_ids) != 2
+                or len(self.device_ids) not in (2, 3)
                 or any(not isinstance(d, str) or not re.fullmatch(r"[0-9a-f]{32}", d)
                        for d in self.device_ids)
-                or self.device_ids[0] == self.device_ids[1] or self.session is not None):
-            raise ValueError("two distinct device_ids required in capture-provenance mode")
+                or len(set(self.device_ids)) != len(self.device_ids) or self.session is not None):
+            raise ValueError("two or three distinct device_ids required in capture-provenance mode")
         self.ids = tuple(config["camera_ids"])
         if ((not self.live_capture and
              (not isinstance(self.session, str) or not self.session or "@" in self.session))
-                or len(self.ids) != 2 or len(set(self.ids)) != 2
+                or len(self.ids) not in (2, 3) or len(set(self.ids)) != len(self.ids)
                 or any(not isinstance(i, str) or not i or "@" in i for i in self.ids)):
             raise ValueError("distinct camera_ids and capture session_id required")
+        if self.live_capture and len(self.device_ids) != len(self.ids):
+            raise ValueError("device_ids must match camera_ids")
+        self.sides = "abc"[:len(self.ids)]
+        self.labels = config.get("view_labels", list(self.ids))
+        if (not isinstance(self.labels, list) or len(self.labels) != len(self.ids)
+                or any(not isinstance(v, str) or not v or len(v)>80 for v in self.labels)
+                or len(set(self.labels)) != len(self.ids)):
+            raise ValueError("distinct view_labels must match camera_ids")
+        self.optical_ids = config.get("optical_frame_ids", [f"{i}_color_optical_frame" for i in self.ids])
+        if (not isinstance(self.optical_ids, list) or len(self.optical_ids) != len(self.ids)
+                or any(not isinstance(i, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,79}", i)
+                       for i in self.optical_ids) or len(set(self.optical_ids)) != len(self.ids)):
+            raise ValueError("distinct optical_frame_ids must match camera_ids")
+        self.pose_verified = (bool(config.get("static_pose_id")) and
+                              config.get("observed_pose_id") == config.get("static_pose_id"))
         self.capacity = config.get("buffer_size", 8)
         self.skew = float(config.get("max_time_offset_ms", 40)) / 1000
         self.age = float(config.get("max_age_ms", 1000)) / 1000
@@ -67,20 +83,20 @@ class Synchronizer:
             raise ValueError("invalid measured time_error_ms")
         self.start_ns = time.time_ns()
         self.cutover_ns = 0
-        self.identities = [None, None]
-        self.rgb_high = [0, 0]
-        self.retired = [deque(maxlen=64), deque(maxlen=64)]
+        self.identities = [None for _ in self.ids]
+        self.rgb_high = [0 for _ in self.ids]
+        self.retired = [set() for _ in self.ids]
         self.latest_sequence = [{role: 0 for role in FORMATS} for _ in self.ids]
         self.headers = [{role: OrderedDict() for role in FORMATS} for _ in self.ids]
         self.recovering = False
         topics = config.get("topics")
-        self.objects_connected = ([True, True] if topics is None
-                                  else ["objects" in topics.get(side, {}) for side in "ab"])
+        self.objects_connected = ([True for _ in self.ids] if topics is None
+                                  else ["objects" in topics.get(side, {}) for side in self.sides])
         self.calibration_version = None
         self.buffers = [{role: OrderedDict() for role in FORMATS} for _ in self.ids]
         self.latest = [{role: 0 for role in FORMATS} for _ in self.ids]
         self.received = [{role: 0.0 for role in FORMATS} for _ in self.ids]
-        self.rejected = [None, None]
+        self.rejected = [None for _ in self.ids]
         self._comparison = None
         self.cameras = None
         self.depth_registered = False
@@ -91,12 +107,12 @@ class Synchronizer:
         if "calibration" in config:
             try:
                 records = [config["calibration"][i] for i in self.ids]
-                if records[0]["world_frame"] != records[1]["world_frame"]:
+                if len({r["world_frame"] for r in records}) != 1:
                     raise ValueError("different_world_frames")
                 if self.live_capture:
                     versions = [r["calibration_version"] for r in records]
                     if (not isinstance(versions[0], str) or not versions[0]
-                            or versions[0] != versions[1]
+                            or any(v != versions[0] for v in versions)
                             or [r["device_id"] for r in records] != self.device_ids):
                         raise ValueError("calibration_source_or_version_mismatch")
                 self.cameras = [calibration(r, i, require_registered=False)
@@ -118,28 +134,35 @@ class Synchronizer:
         identity = capture_identity(source.get("frame_id"))
         if identity is None or not identity["frame_valid"]:
             self.rejected[side] = "invalid_or_offline_capture_frame"
-            if role == "rgb":
+            if role == "rgb" or len(self.ids) == 3:
                 self._invalidate(stamp if type(stamp) is int and 0 < stamp < 2**63
                                  else max(self.rgb_high))
             return False
         if (identity["camera_id"] != self.ids[side]
-                or identity["optical_frame_id"] != f"{self.ids[side]}_color_optical_frame"
+                or identity["optical_frame_id"] != self.optical_ids[side]
                 or identity["device_id"] != self.device_ids[side]):
             self.rejected[side] = "capture_camera_or_device_mismatch"
-            if role == "rgb":
+            if role == "rgb" or len(self.ids) == 3:
                 self._invalidate(max(self.rgb_high) + 1)
             return False
+        if any(key in source and source[key] != value for key, value in identity.items()):
+            self.reject(side, role, "capture_source_conflict")
+            return False
         session, clock = identity["capture_session_id"], identity["timestamp_source"]
-        other = self.identities[1 - side]
-        if other is not None and session == other[0]:
+        if any(other is not None and session == other[0]
+               for index, other in enumerate(self.identities) if index != side):
             self.rejected[side] = "capture_session_reused_between_cameras"
+            if len(self.ids) == 3:
+                self._invalidate(max(self.rgb_high)+1)
             return False
         if (session, clock) != self.identities[side]:
             if (role != "rgb" or stamp <= self.rgb_high[side] or session in self.retired[side]
                     or (self.identities[side] is not None and session == self.identities[side][0])):
+                if len(self.ids) == 3 and session not in self.retired[side]:
+                    self.reject(side, role, "capture_session_or_clock_change_unconfirmed")
                 return False
             if self.identities[side] is not None:
-                self.retired[side].append(self.identities[side][0])
+                self.retired[side].add(self.identities[side][0])
                 self._invalidate(stamp)
             self.identities[side] = (session, clock)
             self.latest_sequence[side] = {stream: 0 for stream in FORMATS}
@@ -155,15 +178,29 @@ class Synchronizer:
         if not self.live_capture:
             self.received[side][role] = now
         if not isinstance(source, dict):
-            self.rejected[side] = "missing_capture_provenance"
+            self.reject(side, role, "missing_capture_provenance")
             return
         stamp = source.get("stamp_ns")
+        if len(self.ids) == 3 and self.live_capture:
+            incoming = capture_identity(source.get("frame_id"))
+            if incoming and incoming["capture_session_id"] in self.retired[side]:
+                return  # A delayed retired session cannot revoke current valid observations.
+            if type(stamp) is int:
+                for other in ("rgb", "objects"):
+                    if other != role and role in ("rgb", "objects"):
+                        if any((t == stamp and tag != source.get("frame_id")) or
+                               (tag == source.get("frame_id") and t != stamp)
+                               for t,tag in self.headers[side][other].items()):
+                            self.reject(side, role, "rgb_vop_source_conflict")
+                            return
         if self.live_capture and source.get("frame_valid") is False:
             self._accept_capture(side, role, source, stamp)
             return
         if (type(stamp) is not int or not max(self.start_ns, self.cutover_ns) <= stamp < 2**63
                 or not 0 <= now - stamp / 1e9 <= self.age):
             self.rejected[side] = "source_timestamp_outside_live_window"
+            if len(self.ids) == 3:
+                self.reject(side, role, self.rejected[side])
             return
         if not self.live_capture and source.get("frame_id") != f"{self.ids[side]}@{self.session}":
             self.rejected[side] = "unverified_camera_or_session"
@@ -187,7 +224,14 @@ class Synchronizer:
             buffer.popitem(last=False)
             headers.popitem(last=False)
 
+    def reject(self, side, role, reason):
+        self.rejected[side] = reason
+        self._invalidate(max(self.rgb_high) + 1 if self.live_capture else 0)
+
     def result(self, now):
+        if len(self.ids) == 3:
+            return self._multi_result(now)
+
         result = dict(state="insufficient_evidence", camera_a_id=self.ids[0],
                       camera_b_id=self.ids[1], timestamp=now, matched_targets=[],
                       unmatched_targets=[], position_residual_m=None,
@@ -279,6 +323,117 @@ class Synchronizer:
         result.update(self._comparison[1], capability_level=2)
         return result
 
+    def _multi_result(self, now):
+        complete, status = [], []
+        for side, streams in enumerate(self.buffers):
+            for role, buffer in streams.items():
+                for stamp in list(buffer):
+                    if not 0 <= now - stamp / 1e9 <= self.age:
+                        del buffer[stamp]
+                        self.headers[side][role].pop(stamp, None)
+            valid = sorted(stamp for stamp in streams["rgb"].keys() & streams["objects"].keys()
+                           if self.headers[side]["rgb"][stamp] == self.headers[side]["objects"][stamp])
+            reason = self.rejected[side]
+            for role in ("rgb", "objects"):
+                if role == "objects" and not self.objects_connected[side]:
+                    reason = reason or "objects_not_connected"
+                elif now - (self.received[side][role] or self.start_ns / 1e9) > self.age:
+                    reason = reason or role + "_stream_stale"
+            complete.append(valid)
+            status.append(dict(camera_id=self.ids[side], view_label=self.labels[side], side=self.sides[side],
+                               valid=bool(valid) and reason is None,
+                               device_id=self.device_ids[side] if self.live_capture else None,
+                               optical_frame_id=self.optical_ids[side],
+                               capture_session_id=self.identities[side][0] if self.identities[side] else None,
+                               timestamp_source=self.identities[side][1] if self.identities[side] else None,
+                               exact_rgb_vop_matches=len(valid),
+                               reason=reason or (None if valid else "awaiting_exact_rgb_vop")))
+        # Revoke all cached evidence on timeout, so recovery cannot reuse pre-gap pairs.
+        if any(row["reason"] and row["reason"].endswith("stream_stale") for row in status):
+            if not self.recovering:
+                self._invalidate(int(now * 1e9))
+                self.recovering = True
+            complete = [[] for _ in self.ids]
+        else:
+            self.recovering = False
+        combinations_all = [p for p in product(*complete) if max(p)-min(p) <= self.skew * 1e9]
+        selected = max(combinations_all, key=lambda p: (min(p), -(max(p)-min(p))), default=None)
+        result = dict(state="insufficient_evidence", reason="three_view_evidence_incomplete",
+                      timestamp=now, camera_ids=list(self.ids), camera_status=status,
+                      participating_views=[], three_view_complete=selected is not None,
+                      source_time_valid=False, sync_status="waiting", time_offset_ms=None,
+                      matched_targets=[], unmatched_targets=[], confidence=0.0,
+                      capability_level=0, calibration_version=self.calibration_version,
+                      association_status="pairwise_only_no_three_view_identity_claim",
+                      pair_diagnostics=[])
+        if selected:
+            span = (max(selected)-min(selected))/1e6
+            result.update(participating_views=list(self.ids), time_offset_ms=span,
+                          timestamp=max(selected)/1e9, source_time_valid=True,
+                          sync_status="bounded" if self.time_error_ms is not None and
+                          self.time_error_ms+span <= self.skew*1000 else "unqualified",
+                          reason=self.calibration_reason if self.cameras is None else
+                          "pairwise_diagnostics_only")
+            if self.live_capture:
+                result["capture_frames"] = [dict(capture_timestamp_ns=t,
+                    **capture_identity(self.headers[i]["rgb"][t])) for i,t in enumerate(selected)]
+        elif all(complete):
+            result.update(reason="cross_view_time_offset_exceeded", sync_status="offset_exceeded",
+                          time_offset_ms=min((max(p)-min(p))/1e6 for p in product(*complete)))
+        participants = set()
+        for i,j in combinations(range(len(self.ids)), 2):
+            candidates = [(a,b) for a in complete[i] for b in complete[j]
+                          if abs(a-b) <= self.skew*1e9]
+            stamps = (selected[i],selected[j]) if selected else max(
+                candidates, key=lambda p:(min(p),-abs(p[0]-p[1])), default=None)
+            pair = dict(camera_ids=[self.ids[i],self.ids[j]],
+                        view_labels=[self.labels[i],self.labels[j]], participating_views=[],
+                        state="insufficient_evidence", reason="pair_evidence_incomplete",
+                        time_offset_ms=None, capability_level=0, source_time_valid=False)
+            if stamps:
+                pair["capture_timestamps_ns"] = list(stamps)
+                participants.update((i,j))
+                offset=abs(stamps[0]-stamps[1])/1e6
+                pair.update(participating_views=pair["camera_ids"], time_offset_ms=offset,
+                            source_time_valid=True, reason=self.calibration_reason)
+                if self.cameras is not None:
+                    pair.update(self._pair_geometry((i,j), stamps, offset))
+            elif complete[i] and complete[j]:
+                nearest = min(product(complete[i],complete[j]), key=lambda p:abs(p[0]-p[1]))
+                pair.update(reason="cross_view_time_offset_exceeded",
+                            capture_timestamps_ns=list(nearest), time_offset_ms=abs(nearest[0]-nearest[1])/1e6)
+            result["pair_diagnostics"].append(pair)
+        if not selected:
+            result["partial_evidence_views"] = [self.ids[i] for i in sorted(participants)]
+        result["capture_sessions"] = [v[0] if v else None for v in self.identities]
+        result["timestamp_sources"] = [v[1] if v else None for v in self.identities]
+        return result
+
+    def _pair_geometry(self, indices, stamps, offset):
+        if not self.pose_verified:
+            return dict(reason="static_pose_unverified", capability_level=0)
+        if self.live_capture and (self.time_error_ms is None or
+                                 self.time_error_ms+offset > self.skew*1000):
+            return dict(reason="capture_clock_error_unverified_or_exceeds_limit", capability_level=0)
+        objects, depths, cameras = [], [], [self.cameras[i] for i in indices]
+        depth_reason = None if self.depth_registered else "registered_depth_unverified"
+        for i,t in zip(indices, stamps):
+            payload = self.buffers[i]["objects"][t]
+            if payload.get("source_size") != list(self.cameras[i][2:4]):
+                return dict(reason="calibration_size_mismatch", capability_level=0)
+            objects.append(payload["objects"])
+            depth = self.buffers[i]["depth"].get(t)
+            if (depth is None or self.headers[i]["depth"].get(t) != self.headers[i]["rgb"][t]):
+                depth_reason = depth_reason or "aligned_depth_unavailable"
+            elif not np.any(np.isfinite(depth) & (depth > 0)):
+                depth_reason = depth_reason or "depth_invalid"
+            depths.append(depth)
+        if depth_reason:
+            return dict(reason=depth_reason, capability_level=1,
+                        epipolar_candidate_count=epipolar_candidates(objects,cameras,self.epipolar_px))
+        return dict(compare(objects,depths,cameras,self.tolerance,self.gate,
+                            self.ambiguity,self.minimum), capability_level=2)
+
     def _record_pair(self, result, pair):
         a, b = pair
         result.update(timestamp=max(a, b) / 1e9, time_offset_ms=abs(a-b) / 1e6)
@@ -309,10 +464,18 @@ class CrossViewObjectConsistencyPlugin:
 
     def _ports(self):
         inputs = []
-        for side in "ab":
+        try:
+            configured = json.loads(self._rig_json)
+            count = len(configured.get("camera_ids", ["a", "b"]))
+        except (ValueError, TypeError, AttributeError):
+            count, configured = 2, {}
+        if self._sync is not None:
+            count = len(self._sync.ids)
+        for side in "abc"[:count]:
             for role, fmt in FORMATS.items():
                 port = {"format": fmt, "desc": f"Camera {side.upper()} {role}"}
-                topic = self._bindings.get((side, role))
+                port["name"] = f"{side}_{role}"
+                topic = self._bindings.get((side, role)) or configured.get("topics", {}).get(side, {}).get(role)
                 if topic:
                     port["topic"] = topic
                 inputs.append(port)
@@ -324,13 +487,13 @@ class CrossViewObjectConsistencyPlugin:
     def get_tools(self):
         return [{
             "name": NAME, "type": "processor", "multiInstance": False,
-            "description": "双视角目标时空一致性诊断",
+            "description": "两路或三路目标时空一致性诊断",
             "inputSchema": {"type": "object", "required": ["action"], "properties": {
                 "action": {"type": "string", "enum": ["start", "stop", "info", "config"]},
             }, "x-action-params": {"info": {"params": [], "description": "读取当前一致性诊断"}}},
             "configSchema": {"type": "object", "required": ["rig_json"], "properties": {
                 "rig_json": {"type": "string", "scope": "instance", "default": "",
-                             "description": "双视角相机 ID、采集会话、ROS topic 和标定 JSON"},
+                             "description": "两路或三路相机 ID、来源绑定、ROS topic 和标定 JSON"},
             }},
             **self._ports(),
         }]
@@ -364,7 +527,7 @@ class CrossViewObjectConsistencyPlugin:
                 if self._node is not None and rig_json != self._rig_json:
                     return {"state": "error", "adapter_ok": False, "error": "stop card before changing rig"}
                 self._rig_json = rig_json
-                return {"state": "configured", "calibrated": candidate.cameras is not None}
+                return {"state": "configured", "calibrated": candidate.cameras is not None, **self._ports()}
         elif action == "start":
             with self._lifecycle:
                 if self._node is None:
@@ -393,9 +556,9 @@ class CrossViewObjectConsistencyPlugin:
         connected = set(args.get("input_topics") or [])
         if args.get("input_topic"):
             connected.add(args["input_topic"])
-        bindings = [(side, role, topic) for side, key in enumerate("ab")
+        bindings = [(side, role, topic) for side, key in enumerate(sync.sides)
                     for role, topic in config["topics"][key].items()]
-        required = {(side, "rgb") for side in range(2)}
+        required = {(side, "rgb") for side in range(len(sync.ids))}
         topics = {topic for _, _, topic in bindings}
         if (not required.issubset({(s, r) for s, r, _ in bindings})
                 or any(role not in FORMATS for _, role, _ in bindings)
@@ -416,7 +579,7 @@ class CrossViewObjectConsistencyPlugin:
             dispose_node(self._executor, node)
             raise
         with self._lock:
-            self._bindings = {("ab"[side], role): topic for side, role, topic in bindings}
+            self._bindings = {(sync.sides[side], role): topic for side, role, topic in bindings}
             self._node, self._sync = node, sync
 
     def _receive(self, sync, side, role, msg):
@@ -427,17 +590,22 @@ class CrossViewObjectConsistencyPlugin:
             try:
                 if role == "objects":
                     if len(msg.data) > 262144:
+                        sync.reject(side, role, "oversized_objects")
                         return
                     payload = json.loads(msg.data)
                     source = payload.get("source")
                     objects = payload["objects"]
                     if (not isinstance(objects, list) or len(objects) > 64
                             or any(not isinstance(obj, dict) for obj in objects)):
+                        sync.reject(side, role, "invalid_objects")
                         return
                 else:
                     source = source_header(msg.header)
                     payload = None
-                    if role == "rgb" and (not msg.data or "jpeg" not in msg.format.lower()):
+                    if role == "rgb" and ("jpeg" not in msg.format.lower()
+                            or not 4 <= len(msg.data) <= 4 * 1024 * 1024
+                            or bytes(msg.data[:2]) != b"\xff\xd8" or bytes(msg.data[-2:]) != b"\xff\xd9"):
+                        sync.reject(side, role, "invalid_jpeg")
                         return
                     if role == "depth":
                         if msg.format != "16UC1; compressedDepth zlib":
@@ -445,6 +613,7 @@ class CrossViewObjectConsistencyPlugin:
                         payload = decode_depth(msg.data)
                 sync.ingest(side, role, source, payload, now)
             except (AttributeError, TypeError, ValueError, KeyError, zlib.error):
+                sync.reject(side, role, "malformed_message")
                 return
 
     def _publish(self, sync, publisher, message_type):

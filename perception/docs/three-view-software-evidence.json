@@ -1,0 +1,56 @@
+{
+  "synthetic_only": true,
+  "domain": 149,
+  "results": [
+    {
+      "role": "processor",
+      "exit": 0,
+      "result": {
+        "role": "processor",
+        "synthetic_only": true,
+        "received": 0,
+        "three_view_complete": false,
+        "participating_views": []
+      },
+      "stderr": ""
+    },
+    {
+      "role": "subscriber",
+      "exit": 0,
+      "result": {
+        "role": "subscriber",
+        "synthetic_only": true,
+        "received": 1,
+        "three_view_complete": true,
+        "participating_views": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "stderr": ""
+    },
+    {
+      "role": "publisher",
+      "exit": 0,
+      "result": {
+        "role": "publisher",
+        "synthetic_only": true,
+        "received": 0,
+        "three_view_complete": false,
+        "participating_views": []
+      },
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    "utils/frame_source.py": "fe09560b278cee19d76146798b15cf867e152dfdabe86324ced7b8e1028b247e",
+    "utils/ros_lifecycle.py": "81db1d0f6795414410fd0d92fb9e998dd42e2c8edafc7e9382ea9a9914fbaa9a",
+    "plugins/cross_view_geometry.py": "8813302e77792dbfa347cbac0b4dc36c04214dfe7c97f2f54bd80d51c59911cc",
+    "plugins/cross_view_object_consistency.py": "2b602c42c43e95fc5125611f58dab6396aa4b6ee8532869ccd9ec831cedfe242"
+  },
+  "host_architecture": "x86_64",
+  "os": "Ubuntu 22.04",
+  "ros": "Humble",
+  "acceptance_scope": "synthetic DDS software communication only; not camera, VOP or Monitor acceptance"
+}
