@@ -114,3 +114,46 @@ Monitor transport, camera interruption/reopen or retired-session field rejection
 has passed. No rig_json generated, fake calibration/depth supplied, or official
 PR updated/commented. Test deployment is not yet prepared; next proposal is a
 private native source-copy build, with no services/images/config/canvas replaced.
+
+## Native build and merged #588 real path, 2026-12-03
+
+User authorized independent field backup/build and later explicitly authorized
+right-camera-only acquisition for at most60 seconds; also permits later #424
+integration changes. No #424 changes were necessary or made; #392 untouched.
+
+#588 is now merged, final HEAD e7fc129d6e198a1fb792b5e2a74b1ca458483822,
+merge363a9baa450d16bb19bd3ad816cf128396ae91dd. Its final configuration explicitly
+supports source_domain=robot with RealSense JPEG inputs in domain222; it does not
+require the inactive ALOHA bridge. Installed relay hash equals final PR source.
+
+The native source-copy build exposed and fixed an actual Humble Time.to_msg()
+API error. Corrected implicit assignment compiled successfully: two RealSense
+packages finished27.5s, librealsense2_camera.so built. Native lifecycle helper
+passed and #588 final six hardware-free unittest contracts passed. Backups and
+build outputs are confined to the approved /home/agilex/pr426-{backup,build}-20261202.
+Unreadable TLS key excluded and recorded; this is not a consistent Core/canvas
+backup. Original source/services/DDS/images remain unchanged.
+
+Right device was unoccupied and original right source process absent. A48-second
+bounded patched RGB-only source (plus4s stop grace), serial262522071522,
+namespace/pr426_capture, supplied actual ThreeViewLive in a separate process,
+using robot222/core42 and independent /pr426_validation output topics. A separate
+host observer received front416,left420,right210 frames. Six sampled frames per
+view matched original JPEG SHA256 + frame_id + stamp_ns exactly. Real right
+capture headers parsed successfully with this repository's capture_identity:
+realsense_262522071522, host_read, actual optical frame, session and sequence.
+Front/left still have legacy optical headers. Sensor close and device release
+verified; relay/observer exited; no editing lease, canvas or motion operations.
+
+This establishes native acquisition -> JPEG -> actual merged588 -> independent
+observer for the right provenance-bearing camera, with three real RGB views.
+It does NOT establish two provenance-complete cameras, VOP inference, Core/Monitor,
+reopen, stale-session hardware rejection or geometry/depth correctness. No rig
+candidate generated. Another camera's owner/outage window and exact restore plan
+remain necessary before two-camera source deployment. Right-only approval must
+not be reused to stop front/left.
+
+Driver personal compat branch commit2e50903d contains the Humble fix and full
+FIELD_20261203.md / FIELD_20261203.json evidence in
+agilex/piper/deploy/pr426_realsense_capture. #580's exact replacement PR remains
+unproven; confirmed deployed588 is a relay and RealSense4.56.4 is acquisition.
