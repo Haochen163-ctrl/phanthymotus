@@ -67,6 +67,7 @@ class Synchronizer:
     def __init__(self, config):
         self.share_capture = None
         self.share_failure = None
+        self.check_shared_session = None
         self.invalidation_epoch = 0
         self.session_changed = False
         self.failure_invalidated = False
@@ -194,7 +195,9 @@ class Synchronizer:
             return None
         session, clock = identity["capture_session_id"], identity["timestamp_source"]
         other = self.identities[1 - side]
-        if other is not None and session == other[0]:
+        if (other is not None and session == other[0]) or (
+                self.check_shared_session
+                and self.check_shared_session((self.ids[side], self.device_ids[side]), session)):
             self._reject_capture(side, role, "capture_session_reused_between_cameras")
             return None
         current = self.identities[side]
@@ -751,6 +754,7 @@ class CrossViewObjectConsistencyPlugin:
         sync.key = inst.key
         sync.share_capture = self._share_capture
         sync.share_failure = self._share_failure
+        sync.check_shared_session = self._session_in_use_by_other_camera
         node = self._open(inst.node_name, output, sync, bindings)
         with self._lock:
             inst.config, inst.rig_json = config, raw
@@ -790,6 +794,15 @@ class CrossViewObjectConsistencyPlugin:
                 for i, binding in enumerate(zip(peer.ids, peer.device_ids)):
                     if binding == camera:
                         yield peer, i
+
+    def _session_in_use_by_other_camera(self, camera, session):
+        if any(other_cam != camera and entry.session_id == session
+               for other_cam, entry in self._shared_sessions.items()):
+            return True
+        return any(
+            peer.identities[1 - i] is not None and peer.identities[1 - i][0] == session
+            for peer, i in self._peers(camera)
+        )
 
     def _share_failure(self, sync, side, reason):
         camera = sync.ids[side], sync.device_ids[side]

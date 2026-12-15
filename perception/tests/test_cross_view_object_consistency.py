@@ -911,6 +911,52 @@ class MultiPairTest(unittest.TestCase):
                     self.assertEqual(res["round_alignment"]["invalidated_pairs"], [])
                     self.assertEqual(set(res["round_alignment"]["unaffected_pairs"]), {"ab", "ac", "bc"})
 
+    def test_cross_instance_session_reuse_does_not_pollute_shared_table_or_third_pair(self):
+        c_session = f"{ord('c') * 100 + 1:032x}"
+        a_session = f"{ord('a') * 100 + 1:032x}"
+        for entry_edge in ("ab", "ac"):
+            for stamp_ns in (1_010_000_000, 1_020_000_000):
+                with self.subTest(entry=entry_edge, stamp_ns=stamp_ns):
+                    self.plugin.stop()
+                    self.plugin._shared_sessions.clear()
+                    self.trio((10, 10, 10))
+                    a_key = ("a", "a" * 32)
+                    before_shared = self.plugin._shared_sessions[a_key]
+                    before_state = (before_shared.session_id, list(before_shared.retired),
+                                    before_shared.rgb_high_ns, before_shared.epoch)
+
+                    # Inject an A RGB frame reusing C's active session ID into entry_edge.
+                    bad_tag = f"motus.capture/1|a|a_color_optical_frame|{c_session}|101|host_read|{'a'*32}"
+                    self.plugin._instances[entry_edge].sync.ingest(
+                        0, "rgb", dict(stamp_ns=stamp_ns, frame_id=bad_tag), None, 1.2)
+
+                    # Shared table for A must remain completely untouched.
+                    after_shared = self.plugin._shared_sessions[a_key]
+                    self.assertEqual(
+                        (after_shared.session_id, list(after_shared.retired),
+                         after_shared.rgb_high_ns, after_shared.epoch),
+                        before_state,
+                    )
+
+                    # Subsequent valid C frames on AC and BC must NOT invalidate BC.
+                    self.feed("ac", "c", 25, 101)
+                    self.feed("bc", "c", 25, 101)
+                    self.feed("bc", "b", 25, 101)
+                    res = self.check("capture_session_reused_between_cameras")
+                    self.assertEqual(set(res["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
+                    self.assertEqual(res["round_alignment"]["unaffected_pairs"], ["bc"])
+                    by_id = {p["instance_id"]: p for p in res["pairs_latest"]}
+                    self.assertEqual(by_id["bc"]["reason"], "missing_calibration")
+
+                    # Original legitimate A session can recover AB and AC cleanly.
+                    for edge in ("ab", "ac"):
+                        self.feed(edge, "a", 25, 101)
+                    self.feed("ab", "b", 25, 101)
+                    recovered = self.check("synchronized_bounded")
+                    self.assertEqual(recovered["round_alignment"]["invalidated_pairs"], [])
+                    self.assertEqual(set(recovered["round_alignment"]["unaffected_pairs"]), {"ab", "ac", "bc"})
+                    self.assertEqual(self.plugin._shared_sessions[a_key].session_id, a_session)
+
 
 def benchmark(count=500):
     cameras = [calibration(rig()["calibration"][i], i) for i in "ab"]
