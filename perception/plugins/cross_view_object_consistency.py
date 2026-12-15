@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from itertools import product
 from types import MappingProxyType
 import hashlib
@@ -34,6 +35,12 @@ def decode_depth(data):
     result = np.frombuffer(raw, dtype="<u2").reshape(480, 640).astype(np.float32)
     result[result == 0] = np.nan
     return result / 1000
+
+
+def ms_to_ns(value, *, ceil=False):
+    """Convert finite milliseconds to integer nanoseconds using decimal rounding."""
+    scaled = Decimal(str(float(value))) * 1_000_000
+    return int(scaled.to_integral_value(rounding=ROUND_CEILING if ceil else ROUND_FLOOR))
 
 
 def freeze(value):
@@ -101,8 +108,9 @@ class Synchronizer:
         if "output_topic" in config:
             validate_topic(config["output_topic"])
         self.capacity = config.get("buffer_size", 8)
-        self.skew = float(config.get("max_time_offset_ms", 40)) / 1000
-        if self.live_capture and self.skew > .040:
+        raw_skew_ms = float(config.get("max_time_offset_ms", 40))
+        self.skew = raw_skew_ms / 1000
+        if self.live_capture and (not math.isfinite(raw_skew_ms) or raw_skew_ms > 40):
             raise ValueError("live max_time_offset_ms must not exceed 40")
         self.age = float(config.get("max_age_ms", 1000)) / 1000
         self.tolerance = float(config.get("tolerance_m", 0.06))
@@ -116,9 +124,17 @@ class Synchronizer:
                 or not 0 < self.tolerance < self.gate <= 5
                 or not 0 <= self.ambiguity < self.gate or not 0 <= self.minimum <= 1):
             raise ValueError("invalid_buffer_or_thresholds")
+        self.skew_ns = ms_to_ns(raw_skew_ms, ceil=False)
+        if self.skew_ns <= 0 or (self.live_capture and self.skew_ns > 40_000_000):
+            raise ValueError("invalid_buffer_or_thresholds")
         self.time_error_ms = config.get("time_error_ms")
         if self.time_error_ms is not None and (type(self.time_error_ms) not in (int, float)
-                or not 0 <= self.time_error_ms < self.skew * 1000):
+                or not math.isfinite(self.time_error_ms)
+                or not 0 <= self.time_error_ms < raw_skew_ms):
+            raise ValueError("invalid measured time_error_ms")
+        self.time_error_ns = (None if self.time_error_ms is None
+                              else ms_to_ns(self.time_error_ms, ceil=True))
+        if self.time_error_ns is not None and self.time_error_ns >= self.skew_ns:
             raise ValueError("invalid measured time_error_ms")
         self.start_ns = time.time_ns()
         self.cutover_ns = 0
@@ -312,7 +328,8 @@ class Synchronizer:
             rejected=tuple(self.rejected), objects_connected=tuple(self.objects_connected),
             start_ns=self.start_ns, live_capture=self.live_capture, session_changed=self.session_changed,
             failure_invalidated=self.failure_invalidated,
-            age=self.age, skew=self.skew, time_error_ms=self.time_error_ms,
+            age=self.age, skew=self.skew, skew_ns=self.skew_ns,
+            time_error_ms=self.time_error_ms, time_error_ns=self.time_error_ns,
             cameras=tuple(self.cameras) if self.cameras else None,
             calibration_version=self.calibration_version, calibration_reason=self.calibration_reason,
             depth_registered=self.depth_registered, epipolar_px=self.epipolar_px,
@@ -357,7 +374,9 @@ class SnapshotView:
     failure_invalidated: bool
     age: float
     skew: float
+    skew_ns: int
     time_error_ms: float | None
+    time_error_ns: int | None
     cameras: tuple | None
     calibration_version: str | None
     calibration_reason: str
@@ -399,7 +418,7 @@ class SnapshotView:
                           reason=f"camera_{'ab'[stale]}_rgb_stream_stale")
             return result, ()
         candidates = [p for p in product(self.complete(0), self.complete(1))
-                      if abs(p[0]-p[1]) <= self.skew * 1e9]
+                      if abs(p[0]-p[1]) <= self.skew_ns]
         if candidates:
             def rank(pair):
                 depth = all(self.frames[i][t].depth is not None for i, t in enumerate(pair))
@@ -409,7 +428,7 @@ class SnapshotView:
         if all(self.frames):
             nearest = min(product(*self.frames), key=lambda p: (abs(p[0]-p[1]), -min(p)))
             self._record_pair(result, nearest)
-            if result["time_offset_ms"] > self.skew * 1000:
+            if abs(nearest[0] - nearest[1]) > self.skew_ns:
                 result.update(reason="cross_view_time_offset_exceeded", sync_status="offset_exceeded")
             else:
                 for i, r in enumerate(self.received):
@@ -433,7 +452,7 @@ class SnapshotView:
         result = self.base()
         a, b = pair
         bounded = self._record_pair(result, pair)
-        if result["time_offset_ms"] > self.skew * 1000:
+        if abs(a - b) > self.skew_ns:
             result.update(reason="cross_view_time_offset_exceeded", sync_status="offset_exceeded")
             return result
         if any(self.frames[i][stamp].objects is None for i, stamp in enumerate(pair)):
@@ -490,10 +509,10 @@ class SnapshotView:
                 {"capture_timestamp_ns": stamp,
                  **capture_identity(self.frames[side][stamp].tag)}
                 for side, stamp in enumerate((a, b))]
-        bounded = (self.time_error_ms is not None
+        bounded = (self.time_error_ns is not None
                    and (not self.live_capture
                         or (all(self.identities) and self.identities[0][1] == self.identities[1][1]))
-                   and self.time_error_ms + result["time_offset_ms"] <= self.skew * 1000)
+                   and self.time_error_ns + abs(a - b) <= self.skew_ns)
         result["sync_status"] = ("legacy_session" if not self.live_capture
                                  else "bounded" if bounded else "unqualified")
         return bounded
@@ -536,29 +555,30 @@ def common_window(views):
         frames_by_cam = {camera: item for camera, item in zip(common, triple)}
         stamps = {camera: item[0] for camera, item in frames_by_cam.items()}
         first = min(stamps.values())
-        span = (max(stamps.values()) - first) / 1e6
-        offsets = [(abs(stamps[v.ids[0]] - stamps[v.ids[1]]) / 1e6,
-                    min(40, v.skew * 1000), v.time_error_ms) for v in views.values()]
-        known_bounds = [delta + err for delta, _, err in offsets if err is not None]
+        span_ns = max(stamps.values()) - first
+        span = span_ns / 1e6
+        offsets = [(abs(stamps[v.ids[0]] - stamps[v.ids[1]]),
+                    min(40_000_000, v.skew_ns), v.time_error_ns) for v in views.values()]
+        known_bounds = [(delta_ns + err_ns) / 1e6 for delta_ns, _, err_ns in offsets if err_ns is not None]
         max_bound = round(max(known_bounds), 3) if known_bounds else None
-        if span > 40:
+        if span_ns > 40_000_000:
             reason = "global_time_span_exceeded"
-        elif any(delta > limit for delta, limit, _ in offsets):
+        elif any(delta_ns > limit_ns for delta_ns, limit_ns, _ in offsets):
             reason = "pair_time_offset_exceeded"
-        elif any(err is not None and delta + err > limit for delta, limit, err in offsets):
+        elif any(err_ns is not None and delta_ns + err_ns > limit_ns for delta_ns, limit_ns, err_ns in offsets):
             reason = "bounded_time_offset_exceeded"
         else:
-            rank = (first, -span, tuple(stamps.values()))
+            rank = (first, -span_ns, tuple(stamps.values()))
             if best is None or rank > best[0]:
                 best = rank, frames_by_cam, span, max_bound
             continue
-        rank = (span, -first, reason, max_bound)
+        rank = (span_ns, -first, reason, max_bound, span)
         if rejection is None or rank[:3] < rejection[:3]:
             rejection = rank
     if best:
         return ("synchronized_bounded" if bounded else "synchronized_unbounded_clock",
                 best[1], best[2], best[3])
-    return rejection[2], None, rejection[0], rejection[3]
+    return rejection[2], None, rejection[4], rejection[3]
 
 
 def valid_group(group):

@@ -957,6 +957,34 @@ class MultiPairTest(unittest.TestCase):
                     self.assertEqual(set(recovered["round_alignment"]["unaffected_pairs"]), {"ab", "ac", "bc"})
                     self.assertEqual(self.plugin._shared_sessions[a_key].session_id, a_session)
 
+    def test_decimal_millisecond_boundary_exact_and_plus_one_ns(self):
+        # IEEE 754 float: 32.1 + 0.2 == 32.300000000000004 > 32.3; integer ns must accept <= and reject +1ns.
+        for extra_ns, expect_ok in ((0, True), (1, False)):
+            with self.subTest(extra_ns=extra_ns):
+                self.plugin.stop()
+                self.plugin._shared_sessions.clear()
+                self.start("ab", max_time_offset_ms=32.3, time_error_ms=0.2)
+                self.start("ac", max_time_offset_ms=40, time_error_ms=0)
+                self.start("bc", max_time_offset_ms=40, time_error_ms=0)
+                stamps = {"a": 1_000_000_000, "b": 1_032_100_000 + extra_ns, "c": 1_016_000_000}
+                for edge in PAIRS:
+                    sync = self.plugin._instances[edge].sync
+                    for cam in edge:
+                        src = frame(cam, stamps[cam], 100)
+                        idx = sync.ids.index(cam)
+                        sync.ingest(idx, "rgb", src, None, 1.2)
+                        sync.ingest(idx, "objects", src, {"objects": []}, 1.2)
+                pair_snap = self.call("ab", "snapshot")
+                all_snap = self.check("synchronized_bounded" if expect_ok else "bounded_time_offset_exceeded")
+                if expect_ok:
+                    self.assertEqual(pair_snap["sync_status"], "bounded")
+                    self.assertTrue(all_snap["round_alignment"]["clock_error_verified"])
+                    self.assertEqual(all_snap["round_alignment"]["max_bounded_offset_ms"], 32.3)
+                else:
+                    self.assertEqual(pair_snap["sync_status"], "unqualified")
+                    self.assertFalse(all_snap["round_alignment"]["clock_error_verified"])
+                    self.assertEqual(all_snap["round_pairs"], [])
+
 
 def benchmark(count=500):
     cameras = [calibration(rig()["calibration"][i], i) for i in "ab"]
