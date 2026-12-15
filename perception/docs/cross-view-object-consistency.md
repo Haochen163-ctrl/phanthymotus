@@ -1,10 +1,10 @@
 # Cross-view object consistency
 
-`cross_view_object_consistency` is a read-only, single-instance Perception Processor.
+`cross_view_object_consistency` is a read-only, multi-instance Perception Processor.
 It compares contemporaneous visible-surface observations in a common frame.
-The output is `std_msgs/String` (`data/json`) on
+The default instance publishes `std_msgs/String` (`data/json`) on
 `/perception/cross_view_object_consistency/state`, published at 5 Hz.
-MCP provides `config`, `start`, `stop` and `info`.
+MCP provides `config`, `start`, `stop`, `info` and read-only `snapshot`.
 
 ## Input contracts and upstream investigation
 
@@ -99,6 +99,102 @@ The two PiPER camera cards send color only. The deployed depth source must
 explicitly register the maps to RGB, use the declared wire format, and
 propagate the originating RGB frame tag and stamp. Validate any monocular
 model's metric and spatial accuracy before supplying it as qualified depth.
+
+## Three independent pairs in one process
+
+Use three existing capture cards and one streaming VOP per camera. Fan each RGB
+and Objects output out to both participating pairs. Add three instances of
+`cross_view_object_consistency` in **one Perception process**. Give all three
+rigs the same `group_id`, for example `bench`. For each row set `camera_ids` in
+the order shown, and set the two corresponding device fingerprints and topic
+maps in that same order.
+
+| Instance | Camera A | Camera B |
+| --- | --- | --- |
+| top-left | top | left_wrist |
+| top-right | top | right_wrist |
+| wrists | left_wrist | right_wrist |
+
+Use exactly the same device, optical frame and RGB topic for each occurrence
+of a camera. Optional `optical_frame_ids` overrides the two expected
+`<camera_id>_color_optical_frame` names. Use two different names, each starting
+with an ASCII letter and containing only letters, digits and underscores (up
+to 80 characters). Headers are checked as received. Group names accept 1–64
+ASCII letters, digits or characters from `_.:-`. The three pairs subscribe to
+12 inputs in total, or 18 with depth. Each pair buffers its own decoded maps.
+A camera restart invalidates both pairs sharing its device immediately. A
+delayed frame from a retired session cannot restore their old evidence.
+
+Connect **only one** pair to the Agent Core execution port. Start all three
+cards. Named instances use a ROS node token `cvoc_<sanitized_id>_<sha8>`
+and publish on `/perception/cross_view_object_consistency/<token>/state`.
+An optional `output_topic` overrides this path. Each slash-delimited segment
+must begin with a letter and contain only ASCII letters, digits and underscores.
+Use a unique output for each card and keep it separate from all pair inputs.
+To preserve an old fixed output on an imported card, set it explicitly on
+that card alone. Re-resolve downstream links from running `info`. Without an
+instance ID the original plugin-level `topic` remains the default.
+
+Idle `info` returns six unbound input formats and a preview output.
+Running `info` reports the actual bindings. A failed configuration or startup
+on an idle card reports an error. Stop that instance before changing wiring
+or rig settings. Repeating an identical start is safe. Stopping one instance
+leaves the other nodes and the three upstream VOPs running.
+
+### Read the three pairs once
+
+Import [the local Skill JSON](../skills/cross_view_three_pair_check.json)
+through Core's local Skill import, then activate `cross-view-three-pair-check`.
+Supply the actual group and camera IDs. The single exposed execution tool ends
+in `__snapshot`. Its arguments for the example above are
+
+```json
+{
+  "mode": "all_pairs",
+  "group_id": "bench",
+  "expected_pairs": [["top", "left_wrist"], ["top", "right_wrist"], ["left_wrist", "right_wrist"]]
+}
+```
+
+For raw MCP `tools/call`, use the original processor name and add
+`"action": "snapshot"` and the bound `instance_id` to the arguments.
+Omit `mode` for a single pair, optionally selecting `target_instance_id`.
+Group and expected edges narrow the selection together. Without either,
+the bound group is used when available. Otherwise the running set must form
+one unambiguous triangle. Duplicate edges, mixed groups, incompatible sources
+and legacy `session_id` rigs cannot qualify for a live round.
+
+Read `pairs_latest` as asynchronous diagnostics only. Each entry reports its
+own latest pair. `freshness_ms` measures the age of the older capture and
+`camera_ages_ms` follows A/B order. A common round can use an earlier buffered
+frame when the newest frame has reached only one pair. Both consumers must
+have the exact same timestamp and capture tag, with matching Objects evidence.
+All three cameras must use comparable timestamp sources and a common time base.
+Live rigs reject `max_time_offset_ms` above 40. Every observed pair offset,
+plus its measured relative error bound when known, must fit its own limit.
+
+- `synchronized_bounded` verifies all three time bounds. Each pair retains
+  its own calibration and depth requirements.
+- `synchronized_unbounded_clock` leaves clock error unverified. Unknown error
+  never counts as zero. A known violation on any edge still rejects the round.
+- Other statuses leave `round_pairs` empty. Inspect the reason and any
+  `global_time_span_ms` evidence. A restart, invalidation, stop or expiry
+  during evaluation discards the round. Report unaffected pairs separately.
+  Never combine repeated calls or wait for a result to look synchronized.
+
+Each accepted round contains three independent pair diagnostics.
+`three_view_identity_closure` is always false. No three-camera identity
+association is performed. Without calibration and qualified registered depth,
+report timing, provenance and limitations only.
+
+Run the simulated checks from the repository root with `PYTHONPATH=perception`
+and `python -B -m unittest discover -s perception/tests -p 'test_cross_view*.py'`.
+The integration test uses Core Python dependencies, PyYAML and optionally
+psutil for process RSS. It runs the Perception HTTP handler in a child process
+on loopback with simulated ROS nodes, capture and VOP. Core uses in-memory
+configuration. The reported depth bytes count decoded arrays and the replay
+time covers simulated delivery and pair publication. These figures exclude
+physical capture, inference and DDS transport.
 
 ## Reading diagnostics
 

@@ -1,0 +1,10 @@
+{
+  "slug": "cross-view-three-pair-check",
+  "name": "三相机双视角一致性检查",
+  "oneLiner": "一次读取三组独立诊断，核对是否存在共同采集窗口。",
+  "description": "适用于同一 Perception 进程内共享三路采集与 VOP 的三张双视角卡。仅一张卡连接 Agent Core 执行端口。",
+  "category": "perception",
+  "version": "1.0.0",
+  "requiredTools": ["cross_view_object_consistency"],
+  "instruction": "从当前配置或用户提供的信息确定组名和三台相机 ID。缺少信息时先询问，不能猜测。仅调用一次 cross_view_object_consistency 的 snapshot 动作（拆分工具名以 __snapshot 结尾），传 mode=all_pairs、group_id 和三条边 expected_pairs。例如组 bench 的顶部、左腕、右腕为 [[\"top\",\"left_wrist\"],[\"top\",\"right_wrist\"],[\"left_wrist\",\"right_wrist\"]]。禁止轮询、定时等待、sleep 或拼接旧结果。\n先按 pairs_latest 逐对报告相机、时间戳、freshness_ms、time_offset_ms、能力层级、状态与拒绝原因，明确这是异步独立参考。无数据时说明缺失。再读取 round_alignment.status 和全局跨度。只有 synchronized_bounded 可称本轮时间误差界已验证。synchronized_unbounded_clock 必须说明时钟误差未验证。仅在这两种状态下报告 round_pairs 的三份独立诊断。其他状态如实说明拒绝原因，不得伪造同步。相机重开或失效时指出涉及该相机的两对失效、本轮不完整，另一对仅供独立参考。\n无标定、缺少配准深度或误差界未通过的配对仅报告来源、时序和降级原因，禁止声称二维或三维几何一致。始终遵守 three_view_identity_closure=false，严禁推断或宣称三视角目标身份闭合。"
+}

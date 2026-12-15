@@ -4,9 +4,11 @@ import tracemalloc
 import unittest
 import uuid
 import zlib
+from unittest.mock import Mock, patch
 
 import numpy as np
 
+import plugins.cross_view_object_consistency as cvoc
 from plugins.cross_view_object_consistency import (
     CrossViewObjectConsistencyPlugin, Synchronizer, decode_depth,
 )
@@ -309,6 +311,331 @@ class CaptureSourceTest(unittest.TestCase):
         self.sync.ingest(0, "rgb", capture_source(0, 1_010_000_000, 1), None, 1.01)
         self.sync.ingest(0, "objects", capture_source(0, 1_010_000_000, 2), {}, 1.01)
         self.assertEqual(self.sync.result(1.02)["reason"], "awaiting_synchronized_frames")
+
+
+PAIRS = ("ab", "ac", "bc")
+
+
+def pair_config(edge, depth=False, **options):
+    roles = ("rgb", "objects", "depth") if depth else ("rgb", "objects")
+    return dict(camera_ids=list(edge), device_ids=[c * 32 for c in edge],
+                topics={s: {r: f"/{c}/{r}" for r in roles} for s, c in zip("ab", edge)},
+                **{"group_id": "bench", "time_error_ms": 0, **options})
+
+
+def wire(config):
+    return [topic for side in config["topics"].values() for topic in side.values()]
+
+
+def frame(camera, ns, seq=100, generation=1, optical=None, clock="host_read"):
+    optical = optical or f"{camera}_color_optical_frame"
+    session = f"{ord(camera)*100+generation:032x}"
+    tag = f"motus.capture/1|{camera}|{optical}|{session}|{seq}|{clock}|{camera*32}"
+    return dict(stamp_ns=ns, frame_id=tag)
+
+
+class MultiPairTest(unittest.TestCase):
+    def setUp(self):
+        self.plugin = CrossViewObjectConsistencyPlugin({}, Mock())
+        self.open = self.enterContext(patch.object(self.plugin, "_open", side_effect=lambda *a: Mock()))
+        self.clock = self.enterContext(patch.object(cvoc, "time"))
+        self.clock.time_ns.return_value = 1_000_000_000
+        self.clock.time.return_value = 1.2
+        self.addCleanup(self.plugin.stop)
+
+    def call(self, key, action="info", **args):
+        return self.plugin.dispatch(cvoc.NAME, dict(instance_id=key, action=action, **args))
+
+    def start(self, key, edge=None, **opts):
+        config = pair_config(edge or key, **opts)
+        self.assertEqual(self.call(key, "config", rig_json=json.dumps(config))["state"], "configured")
+        result = self.call(key, "start", input_topics=wire(config))
+        self.assertEqual(result["state"], "running", result)
+        return self.plugin._instances[key].sync
+
+    def feed(self, key, camera, ms=10, seq=100, generation=1, roles=("rgb", "objects"), **kw):
+        sync = self.plugin._instances[key].sync
+        source = frame(camera, 1_000_000_000 + ms * 1_000_000, seq, generation, **kw)
+        for role in roles:
+            sync.ingest(sync.ids.index(camera), role, source,
+                        {"objects": []} if role == "objects" else None, 1.2)
+
+    def trio(self, offsets=(10, 10, 10), **options):
+        for edge in PAIRS:
+            self.start(edge, **options.get(edge, {}))
+            for camera in edge:
+                self.feed(edge, camera, offsets["abc".index(camera)])
+
+    def snapshot(self, **args):
+        return self.call("ab", "snapshot", mode="all_pairs", **args)
+
+    def check(self, status, **args):
+        result = self.snapshot(**args)
+        self.assertEqual(result["round_alignment"]["status"], status, result["round_alignment"])
+        self.assertEqual(len(result["round_pairs"]), 3 if status.startswith("synchronized_") else 0)
+        self.assertFalse(result["three_view_identity_closure"])
+        return result
+
+    def test_ports_and_restart(self):
+        tool = self.plugin.get_tools()[0]
+        self.assertTrue(tool["multiInstance"])
+        self.assertNotIn("topic", tool["topic_out"][0])
+        self.assertTrue(tool["inputSchema"]["x-action-params"]["snapshot"]["readOnly"])
+        ids = ["1/a", "1-a", "1_a"]
+        previews = [self.call(i) for i in ids]
+        self.assertTrue(all(p["preview"] and len(p["topic_in"]) == 6 for p in previews))
+        for i in ids:
+            self.start(i, "ab")
+        self.assertEqual(len({r.node_name for r in self.plugin._instances.values()}), 3)
+        self.assertEqual(len({p["topic_out"][0]["topic"] for p in previews}), 3)
+        for key in ids:
+            self.assertRegex(self.plugin._instances[key].node_name, "^cvoc_1_a_[0-9a-f]{8}$")
+        topics = wire(pair_config("ab"))
+        self.assertEqual(self.call(ids[0], "start", input_topics=topics[::-1])["state"], "running")
+        self.assertEqual(self.open.call_count, 3)
+        self.assertEqual(self.call(ids[0], "start", input_topics=topics[:-1])["state"], "error")
+        self.assertFalse(self.call(ids[0], "config", rig_json="{}")["adapter_ok"])
+        self.assertEqual(self.call(ids[0], "start", rig_json="{}", input_topics=topics)["state"], "error")
+        self.call(ids[0], "stop")
+        self.assertEqual(self.call(ids[1])["state"], "running")
+        self.start(ids[0], "ab")
+        self.assertEqual(self.plugin._instances[ids[0]].generation, 2)
+        self.plugin.stop()
+        self.assertTrue(all(self.call(i)["state"] == "idle" for i in ids))
+
+    def test_explicit_topic_and_errors(self):
+        self.assertEqual(CrossViewObjectConsistencyPlugin({"topic": "/old"}, None).dispatch(
+            cvoc.NAME, {})["topic_out"][0]["topic"], "/old")
+        self.start("ab", output_topic="/fixed")
+        for topic in ("/fixed", "/a/rgb", "/b/objects"):
+            cfg = pair_config("ac", output_topic=topic)
+            self.call("ac", "config", rig_json=json.dumps(cfg))
+            self.assertEqual(self.call("ac")["topic_out"][0]["topic"], topic)
+            self.assertEqual(self.call("ac", "start", input_topics=wire(cfg))["state"], "error")
+            self.assertEqual(self.call("ac")["state"], "error")
+        for opts in (dict(output_topic="/1bad"), dict(group_id="x y"),
+                     dict(optical_frame_ids=["a", "a"]), dict(optical_frame_ids=["1x", "b"]),
+                     dict(max_time_offset_ms=41)):
+            with self.assertRaises(ValueError):
+                Synchronizer(pair_config("ab", **opts))
+
+    def test_optics(self):
+        sync = self.start("ab", optical_frame_ids=["custom", "other"])
+        self.feed("ab", "a")
+        self.assertFalse(sync.buffers[0]["rgb"])
+        self.feed("ab", "a", ms=20, optical="custom")
+        original = frame("a", 1_020_000_000, optical="custom")
+        self.assertEqual(sync.headers[0]["rgb"][original["stamp_ns"]], original["frame_id"])
+
+    def test_reopen(self):
+        self.trio()
+        self.feed("ab", "a", 30, 1, 2)
+        result = self.check("session_changed")
+        self.assertEqual([d["reason"] for d in result["pairs_latest"]],
+                         ["session_changed", "session_changed", "missing_calibration"])
+        self.feed("ac", "a", 30, 1, 2)
+        self.feed("ac", "a", 40, 101, 1)
+        self.feed("ab", "a", 25, 1, 3)
+        for edge in ("ab", "ac"):
+            self.assertEqual(list(self.plugin._instances[edge].sync.buffers[0]["rgb"]), [1_030_000_000])
+        self.assertEqual(self.plugin._shared_sessions["a", "a"*32].epoch, 2)
+
+    def test_fallback_and_frame_mismatch(self):
+        self.trio((10, 25, 25))
+        self.feed("ab", "a", 20, 101)
+        result = self.check("synchronized_bounded")
+        self.assertEqual([d["capture_frames"][0]["frame_sequence"] for d in result["pairs_latest"]],
+                         [101, 100, 100])
+        self.assertTrue(all(d["async_only"] for d in result["pairs_latest"]))
+        pair = result["round_pairs"][0]
+        self.assertEqual(pair["capture_frames"][0]["frame_sequence"], 100)
+        self.assertEqual(pair["freshness_ms"], 190)
+        self.assertEqual(pair["camera_ages_ms"], [190, 175])
+        self.assertEqual(pair["reason"], "missing_calibration")
+        self.plugin._instances["ab"].sync.buffers[0]["objects"].pop(1_010_000_000)
+        self.check("shared_camera_frame_mismatch")
+        self.feed("ac", "a", 20, 102)
+        self.check("shared_camera_frame_mismatch")
+
+    def test_thresholds(self):
+        for delta, error, limit, unknown, status in (
+                (40, 0, 40, False, "synchronized_bounded"),
+                (39, 2, 40, False, "bounded_time_offset_exceeded"),
+                (83, 0, 40, False, "global_time_span_exceeded"),
+                (25, 0, 20, False, "pair_time_offset_exceeded"),
+                (39, 2, 40, True, "bounded_time_offset_exceeded"),
+                (39, 1, 40, True, "synchronized_unbounded_clock")):
+            with self.subTest(status=status, unknown=unknown):
+                self.plugin.stop()
+                self.trio((10, 10+delta, 10), ab=dict(time_error_ms=error, max_time_offset_ms=limit),
+                          ac=dict(time_error_ms=None if unknown else 0))
+                alignment = self.check(status)["round_alignment"]
+                self.assertEqual(alignment["global_time_span_ms"], delta)
+                self.assertEqual(alignment["clock_error_verified"], status == "synchronized_bounded")
+
+    def test_scope(self):
+        self.trio()
+        expected = [["b", "a"], ["a", "c"], ["b", "c"]]
+        self.start("de", group_id="other")
+        self.check("synchronized_bounded", group_id="bench", expected_pairs=expected)
+        self.assertEqual(self.call("de", "snapshot", mode="all_pairs", group_id="bench")
+                         ["round_alignment"]["status"], "config_mismatch")
+        self.check("invalid_expected_pairs", expected_pairs=[expected[0]]*3)
+        self.check("ambiguous_group", group_id="other", expected_pairs=expected)
+        self.start("duplicate", "ab")
+        self.check("ambiguous_group")
+        self.assertEqual(self.call("ab", "snapshot", target_instance_id="bc")["camera_a_id"], "b")
+
+    def test_incompatible_sources(self):
+        self.trio()
+        for field, value in (("device_ids", ["d"*32, "c"*32]),
+                             ("optical_frame_ids", ["other", "c_color_optical_frame"]),
+                             ("group_id", "other"), ("rgb", "/different"), ("session_id", "legacy")):
+            self.call("ac", "stop")
+            config = pair_config("ac")
+            if field == "rgb":
+                config["topics"]["a"]["rgb"] = value
+            else:
+                config[field] = value
+            if field == "session_id":
+                config.pop("device_ids")
+            self.assertEqual(self.call("ac", "start", input_topics=wire(config),
+                                       rig_json=json.dumps(config))["state"], "running")
+            self.check("legacy_session_not_eligible" if field == "session_id" else "config_mismatch",
+                       expected_pairs=list(map(list, PAIRS)))
+
+    def test_mixed_clocks(self):
+        for edge in PAIRS:
+            self.start(edge)
+            for camera in edge:
+                self.feed(edge, camera, clock="hardware" if camera == "a" else "host_read")
+        self.check("config_mismatch")
+        self.assertEqual(self.call("ab", "snapshot")["sync_status"], "unqualified")
+
+    def test_offline_invalidates_both_subscribers(self):
+        self.trio()
+        sync = self.plugin._instances["ac"].sync
+        sync.ingest(0, "rgb", dict(frame_id="motus.capture/1|offline",
+                                   frame_valid=False, stamp_ns=0), None, 1.2)
+        result = self.check("invalid_or_offline_capture_frame")
+        self.assertEqual([len(r["capture_frames"]) for r in result["pairs_latest"]], [0, 0, 2])
+
+    def test_no_implicit_selection_with_four_instances(self):
+        self.trio()
+        self.start("de", group_id="extra")
+        result = self.plugin.dispatch(cvoc.NAME, dict(action="snapshot", mode="all_pairs"))
+        self.assertEqual(result["round_alignment"]["status"], "ambiguous_group")
+        self.assertFalse(result["round_pairs"])
+        self.check("synchronized_bounded")
+
+    def test_missing_objects_then_stale(self):
+        for edge in PAIRS:
+            self.start(edge)
+            for camera in edge:
+                self.feed(edge, camera, roles=("rgb",) if camera == "a" else ("rgb", "objects"))
+        self.check("missing_objects")
+        self.clock.time.return_value = 2.3
+        self.check("stale")
+
+    def test_selected_geometry_does_not_replace_runtime_cache(self):
+        sync = self.start("ab", depth=True, calibration=capture_rig()["calibration"])
+        for i, camera in enumerate("ab"):
+            objects, depth = scene([(0, 0, 1)], sync.cameras[i])
+            source = frame(camera, 1_010_000_000)
+            for role, value in (("rgb", None), ("objects", dict(objects=objects, source_size=[640, 480])),
+                                ("depth", depth)):
+                sync.ingest(i, role, source, value, 1.2)
+        view = sync.snapshot_view(1.2)
+        with self.assertRaises(TypeError):
+            view.frames[0][1_010_000_000].objects["objects"][0]["name"] = "changed"
+        self.assertEqual(cvoc.evaluate_selected_pair(view, 1_010_000_000, 1_010_000_000)["state"],
+                         "consistent")
+        self.assertIsNone(sync._comparison)
+        sync.result(1.2)
+        cached = sync._comparison
+        sync.recovering = True
+        for _ in range(100):
+            self.assertEqual(self.call("ab", "snapshot")["state"], "consistent")
+        self.assertIs(sync._comparison, cached)
+        self.assertTrue(sync.recovering)
+
+    def test_new_session_must_advance_shared_high_water(self):
+        self.trio()
+        self.feed("ab", "a", 60, 101)
+        self.feed("ac", "a", 50, 1, 2)
+        self.assertEqual(self.plugin._shared_sessions["a", "a"*32].epoch, 1)
+        self.check("synchronized_bounded")
+
+    def test_read_only(self):
+        self.trio()
+        sync = self.plugin._instances["ab"].sync
+        sync.recovering = True
+        sync._comparison = ("sentinel", {})
+        self.feed("ab", "a", 15, 101)
+        self.clock.time.return_value = 2.012
+        def fingerprint():
+            return repr([(vars(i.sync), i.generation) for i in self.plugin._instances.values()] +
+                        [self.plugin._shared_sessions])
+        before = fingerprint()
+        for _ in range(100):
+            self.snapshot()
+            self.call("ab", "snapshot")
+            self.call("ab")
+        self.assertEqual(fingerprint(), before)
+
+    def test_revalidate(self):
+        evaluate = cvoc.evaluate_selected_pair
+        for event in ("offline", "reopen", "stop", "restart", "timeout", "duplicate", "new_frame"):
+            with self.subTest(event=event):
+                self.plugin.stop()
+                # Each scenario replays the same initial session from scratch.
+                self.plugin = CrossViewObjectConsistencyPlugin({}, Mock())
+                self.enterContext(patch.object(self.plugin, "_open", side_effect=lambda *a: Mock()))
+                self.addCleanup(self.plugin.stop)
+                self.clock.time.return_value = 1.2
+                self.trio()
+                def inject(*args):
+                    if hook.call_count == 1:
+                        if event == "offline":
+                            self.plugin._instances["ab"].sync.ingest(
+                                0, "rgb", dict(frame_id="motus.capture/1|offline",
+                                               frame_valid=False, stamp_ns=0), None, 1.2)
+                        elif event == "reopen":
+                            self.feed("ab", "a", 20, 1, 2)
+                        elif event in ("stop", "restart"):
+                            self.call("ab", "stop")
+                            if event == "restart":
+                                self.start("ab")
+                        elif event == "duplicate":
+                            self.start("duplicate", "ab")
+                        elif event == "timeout":
+                            self.clock.time.return_value = 2.1
+                        else:
+                            self.feed("ab", "a", 20, 101)
+                    return evaluate(*args)
+                with patch.object(cvoc, "evaluate_selected_pair", side_effect=inject) as hook:
+                    self.check("synchronized_bounded" if event == "new_frame"
+                               else "round_invalidated_during_evaluation")
+
+    def test_round_alignment_evidence_fields(self):
+        self.trio((0, 10, 15))
+        ok = self.check("synchronized_bounded")
+        align = ok["round_alignment"]
+        self.assertEqual(ok["mode"], "all_pairs")
+        self.assertEqual(ok["group_id"], "bench")
+        self.assertEqual(set(align["shared_frames"]), {"a", "b", "c"})
+        self.assertEqual(align["shared_frames"]["a"]["frame_sequence"], 100)
+        self.assertEqual(align["max_bounded_offset_ms"], 15.0)
+        self.assertEqual(align["earliest_freshness_ms"], max(align["camera_ages_ms"].values()))
+        self.assertEqual(align["invalidated_pairs"], [])
+        self.assertEqual(set(align["unaffected_pairs"]), {"ab", "ac", "bc"})
+
+        self.feed("ab", "a", 25, 1, 2)
+        reopened = self.check("session_changed")
+        ralign = reopened["round_alignment"]
+        self.assertEqual(ralign["shared_frames"], {})
+        self.assertEqual(set(ralign["invalidated_pairs"]), {"ab", "ac"})
+        self.assertEqual(ralign["unaffected_pairs"], ["bc"])
 
 
 def benchmark(count=500):
