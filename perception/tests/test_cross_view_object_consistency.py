@@ -622,6 +622,7 @@ class MultiPairTest(unittest.TestCase):
         ok = self.check("synchronized_bounded")
         align = ok["round_alignment"]
         self.assertEqual(ok["mode"], "all_pairs")
+        self.assertEqual(ok["observed_at"], self.clock.time.return_value)
         self.assertEqual(ok["group_id"], "bench")
         self.assertEqual(set(align["shared_frames"]), {"a", "b", "c"})
         self.assertEqual(align["shared_frames"]["a"]["frame_sequence"], 100)
@@ -636,6 +637,76 @@ class MultiPairTest(unittest.TestCase):
         self.assertEqual(ralign["shared_frames"], {})
         self.assertEqual(set(ralign["invalidated_pairs"]), {"ab", "ac"})
         self.assertEqual(ralign["unaffected_pairs"], ["bc"])
+
+    def test_malformed_source_size_degrades_without_raising(self):
+        cal = rig()["calibration"]
+        for side, cam in enumerate(("a", "b")):
+            cal[cam]["device_id"] = cam * 32
+            cal[cam]["calibration_version"] = "v1"
+        cfg = pair_config("ab", calibration=cal)
+        self.assertEqual(self.call("cal", "start", rig_json=json.dumps(cfg),
+                                   input_topics=wire(cfg))["state"], "running")
+        sync = self.plugin._instances["cal"].sync
+        for seq, bad_size in enumerate((42, "640x480", [True, 480], [640]), start=10):
+            with self.subTest(bad_size=bad_size):
+                stamp = 1_000_000_000 + seq * 1_000_000
+                self.clock.time.return_value = stamp / 1e9 + 0.05
+                for side, cam in enumerate(cfg["camera_ids"]):
+                    tag = f"motus.capture/1|{cam}|{cam}_color_optical_frame|{cam*32}|{seq}|host_read|{cfg['device_ids'][side]}"
+                    sec, ns = divmod(stamp, 10**9)
+                    rgb = Mock(header=Mock(frame_id=tag, stamp=Mock(sec=sec, nanosec=ns)),
+                               data=b"\xff\xd8", format="jpeg")
+                    obj = Mock(data=json.dumps(dict(
+                        source=dict(frame_id=tag, stamp_ns=stamp),
+                        source_size=bad_size if side == 0 else [640, 480],
+                        objects=[],
+                    )))
+                    self.plugin._receive(sync, side, "rgb", rgb)
+                    self.plugin._receive(sync, side, "objects", obj)
+                snap = self.call("cal", "snapshot")
+                self.assertEqual(snap["reason"], "camera_a_calibration_size_mismatch")
+                info = self.call("cal", "info")
+                self.assertEqual(info["diagnostic"]["reason"], "camera_a_calibration_size_mismatch")
+                published = []
+                pub = Mock(publish=lambda msg: published.append(json.loads(msg.data)))
+                self.plugin._publish(sync, pub, lambda: Mock())
+                self.assertEqual(published[-1]["reason"], "camera_a_calibration_size_mismatch")
+
+    def test_partial_rgb_recovery_after_reopen_keeps_invalidated_pairs(self):
+        self.trio()
+        # Reopen camera A and restore RGB on both sides of AB and AC, without Objects yet.
+        for edge in ("ab", "ac"):
+            sync = self.plugin._instances[edge].sync
+            sync.ingest(0, "rgb", frame("a", 1_025_000_000, 1, 2), None, 1.2)
+            other = edge[1]
+            sync.ingest(1, "rgb", frame(other, 1_025_000_000, 101, 1), None, 1.2)
+        res = self.check("session_changed")
+        self.assertEqual(set(res["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
+        self.assertEqual(res["round_alignment"]["unaffected_pairs"], ["bc"])
+
+    def test_local_expiry_during_eval_preserves_unexpired_peer_diagnostics(self):
+        self.start("ab", max_age_ms=250)
+        self.start("ac", max_age_ms=1000)
+        self.start("bc", max_age_ms=1000)
+        for edge in PAIRS:
+            for cam in edge:
+                self.feed(edge, cam, 0, 100)
+        evaluate = cvoc.evaluate_selected_pair
+
+        def advance(*args):
+            if hook.call_count == 1:
+                self.clock.time.return_value = 1.26  # 260ms > ab 250ms, <= ac/bc 1000ms
+            return evaluate(*args)
+
+        with patch.object(cvoc, "evaluate_selected_pair", side_effect=advance) as hook:
+            res = self.check("round_invalidated_during_evaluation")
+        self.assertEqual(res["round_pairs"], [])
+        self.assertEqual(res["round_alignment"]["invalidated_pairs"], ["ab"])
+        self.assertEqual(set(res["round_alignment"]["unaffected_pairs"]), {"ac", "bc"})
+        by_id = {p["instance_id"]: p for p in res["pairs_latest"]}
+        self.assertEqual(by_id["ab"]["reason"], "evidence_invalidated")
+        self.assertEqual(by_id["ac"]["reason"], "missing_calibration")
+        self.assertEqual(by_id["bc"]["reason"], "missing_calibration")
 
 
 def benchmark(count=500):

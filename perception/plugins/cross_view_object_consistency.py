@@ -389,7 +389,10 @@ class SnapshotView:
         for side, stamp in enumerate((a, b)):
             frame = self.frames[side][stamp]
             payload = frame.objects
-            if tuple(payload.get("source_size") or ()) != tuple(self.cameras[side][2:4]):
+            src_size = payload.get("source_size")
+            if (not isinstance(src_size, (list, tuple)) or len(src_size) != 2
+                    or any(type(v) is not int for v in src_size)
+                    or tuple(src_size) != tuple(self.cameras[side][2:4])):
                 result["reason"] = f"camera_{'ab'[side]}_calibration_size_mismatch"
                 return result
             objects.append(payload["objects"])
@@ -856,11 +859,14 @@ class CrossViewObjectConsistencyPlugin:
 
         output["pairs_latest"] = [dict(v.latest_result, instance_id=k, async_only=True)
                                   for k, v in views.items()]
-        invalidated = [item["instance_id"] for item in output["pairs_latest"]
-                       if item["state"] == "stale"
-                       or item["reason"] in ("session_changed", "invalid_or_offline_capture_frame",
-                                             "capture_camera_or_device_mismatch",
-                                             "capture_session_reused_between_cameras")]
+        invalidated = [
+            item["instance_id"] for item in output["pairs_latest"]
+            if views[item["instance_id"]].session_changed
+            or item["state"] == "stale"
+            or any(views[item["instance_id"]].rejected)
+            or item["reason"] in ("session_changed", "invalid_or_offline_capture_frame",
+                                  "capture_camera_or_device_mismatch",
+                                  "capture_session_reused_between_cameras")]
         unaffected = [item["instance_id"] for item in output["pairs_latest"]
                       if item["instance_id"] not in invalidated]
         status, shared_items, span, max_bound = common_window(views)
@@ -895,8 +901,12 @@ class CrossViewObjectConsistencyPlugin:
                 output["round_pairs"] = []
                 inv_during = []
                 for i, (k, inst) in enumerate(selected.items()):
+                    inst_expired = any(
+                        not 0 <= end - f["capture_timestamp_ns"] / 1e9 <= views[k].age
+                        for f in output["pairs_latest"][i]["capture_frames"]
+                    )
                     if (not inst.sync or (inst.generation, inst.invalidation_epoch) != versions[k][:2]
-                            or expired):
+                            or inst_expired):
                         inv_during.append(k)
                         output["pairs_latest"][i] = dict(views[k].base(), instance_id=k, async_only=True,
                                                         reason="evidence_invalidated")
