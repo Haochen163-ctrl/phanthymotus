@@ -872,6 +872,42 @@ class MultiPairTest(unittest.TestCase):
         self.assertEqual(res["error"], "snapshot_invalidated")
         self.assertFalse(res["three_view_identity_closure"])
 
+    def test_same_timestamp_wrong_source_rgb_invalidates_and_duplicate_rgb_preserves(self):
+        stamp = 1_010_000_000
+        sec, ns = divmod(stamp, 10**9)
+        cases = (
+            ("wrong_camera", frame("c", stamp, 100)["frame_id"], True),
+            ("wrong_device", f"motus.capture/1|a|a_color_optical_frame|{ord('a')*100+1:032x}|100|host_read|{'f'*32}", True),
+            ("wrong_optical", frame("a", stamp, 100, optical="wrong_optical_frame")["frame_id"], True),
+            ("valid_duplicate", frame("a", stamp, 100)["frame_id"], False),
+        )
+        for label, tag, should_invalidate in cases:
+            with self.subTest(case=label):
+                self.plugin.stop()
+                self.plugin._shared_sessions.clear()
+                self.trio((10, 10, 10))
+                ab_sync = self.plugin._instances["ab"].sync
+                evaluate = cvoc.evaluate_selected_pair
+
+                def inject(*args):
+                    if hook.call_count == 1:
+                        msg = Mock(header=Mock(frame_id=tag, stamp=Mock(sec=sec, nanosec=ns)),
+                                   data=b"\xff\xd8", format="jpeg")
+                        self.plugin._receive(ab_sync, 0, "rgb", msg)
+                    return evaluate(*args)
+
+                with patch.object(cvoc, "evaluate_selected_pair", side_effect=inject) as hook:
+                    res = self.check("round_invalidated_during_evaluation" if should_invalidate
+                                     else "synchronized_bounded")
+                if should_invalidate:
+                    self.assertEqual(res["round_pairs"], [])
+                    self.assertEqual(set(res["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
+                    self.assertEqual(res["round_alignment"]["unaffected_pairs"], ["bc"])
+                else:
+                    self.assertEqual(len(res["round_pairs"]), 3)
+                    self.assertEqual(res["round_alignment"]["invalidated_pairs"], [])
+                    self.assertEqual(set(res["round_alignment"]["unaffected_pairs"]), {"ab", "ac", "bc"})
+
 
 def benchmark(count=500):
     cameras = [calibration(rig()["calibration"][i], i) for i in "ab"]

@@ -182,18 +182,28 @@ class Synchronizer:
                 self.failure_invalidated = True
         return False
 
-    def _accept_capture(self, side, role, source, stamp):
+    def _check_static_capture(self, side, role, source):
         identity = capture_identity(source.get("frame_id"))
         if not identity or not identity["frame_valid"] or source.get("frame_valid") is False:
-            return self._reject_capture(side, role, "invalid_or_offline_capture_frame")
+            self._reject_capture(side, role, "invalid_or_offline_capture_frame")
+            return None
         if (identity["camera_id"] != self.ids[side]
                 or identity["optical_frame_id"] != self.optical[side]
                 or identity["device_id"] != self.device_ids[side]):
-            return self._reject_capture(side, role, "capture_camera_or_device_mismatch")
-        session, clock = identity["capture_session_id"], identity["timestamp_source"]
+            self._reject_capture(side, role, "capture_camera_or_device_mismatch")
+            return None
         other = self.identities[1 - side]
-        if other is not None and session == other[0]:
-            return self._reject_capture(side, role, "capture_session_reused_between_cameras")
+        if other is not None and identity["capture_session_id"] == other[0]:
+            self._reject_capture(side, role, "capture_session_reused_between_cameras")
+            return None
+        return identity
+
+    def _accept_capture(self, side, role, source, stamp, identity=None):
+        if identity is None:
+            identity = self._check_static_capture(side, role, source)
+            if identity is None:
+                return False
+        session, clock = identity["capture_session_id"], identity["timestamp_source"]
         if self.share_capture and not self.share_capture(self, side, role, identity, stamp):
             return False
         if (session, clock) != self.identities[side]:
@@ -243,13 +253,18 @@ class Synchronizer:
         if not self.live_capture and source.get("frame_id") != f"{self.ids[side]}@{self.session}":
             self.rejected[side] = "unverified_camera_or_session"
             return
+        identity = None
+        if self.live_capture and role == "rgb":
+            identity = self._check_static_capture(side, role, source)
+            if identity is None:
+                return
         if stamp <= self.latest[side][role]:
             return
         if role == "depth":
             data.setflags(write=False)
         elif role == "objects":
             data = freeze(data)
-        if self.live_capture and not self._accept_capture(side, role, source, stamp):
+        if self.live_capture and not self._accept_capture(side, role, source, stamp, identity):
             return
         last = self.received[side][role]
         if self.live_capture and role in ("rgb", "objects") and last and now - last > self.age and not self.recovering:
