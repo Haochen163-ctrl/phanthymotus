@@ -166,8 +166,6 @@ class Synchronizer:
 
     def _invalidate(self, cutoff):
         self.invalidation_epoch += 1
-        self.session_changed = False
-        self.failure_invalidated = False
         self.cutover_ns = max(self.cutover_ns, cutoff)
         for buffers in (*self.buffers, *self.headers):
             for buffer in buffers.values():
@@ -370,20 +368,21 @@ class SnapshotView:
     def latest_result(self):
         return self.latest()
 
-    def latest(self, runtime=None):
+    def _latest_with_pair(self, runtime=None):
         result = self.base()
         stale = self.stale_side()
         if stale is not None:
             result.update(state="stale", sync_status="stale",
                           reason=f"camera_{'ab'[stale]}_rgb_stream_stale")
-            return result
+            return result, ()
         candidates = [p for p in product(self.complete(0), self.complete(1))
                       if abs(p[0]-p[1]) <= self.skew * 1e9]
         if candidates:
             def rank(pair):
                 depth = all(self.frames[i][t].depth is not None for i, t in enumerate(pair))
                 return (depth if runtime is not None else False, min(pair), -abs(pair[0]-pair[1]))
-            return self.evaluate(max(candidates, key=rank), runtime)
+            chosen = max(candidates, key=rank)
+            return self.evaluate(chosen, runtime), chosen
         if all(self.frames):
             nearest = min(product(*self.frames), key=lambda p: (abs(p[0]-p[1]), -min(p)))
             self._record_pair(result, nearest)
@@ -397,11 +396,15 @@ class SnapshotView:
                     if self.now - (r["objects"] or self.start_ns / 1e9) > self.age:
                         result["reason"] = f"camera_{'ab'[i]}_objects_stream_stale"
                         break
-        elif any(self.rejected):
+            return result, nearest
+        if any(self.rejected):
             result["reason"] = next(r for r in self.rejected if r)
         elif self.session_changed:
             result["reason"] = "session_changed"
-        return result
+        return result, ()
+
+    def latest(self, runtime=None):
+        return self._latest_with_pair(runtime)[0]
 
     def evaluate(self, pair, runtime=None):
         result = self.base()
@@ -866,11 +869,16 @@ class CrossViewObjectConsistencyPlugin:
                 selected = {inst.key: inst}
                 versions = self._versions(selected)
                 view = inst.sync.snapshot_view(time.time())
-            result = view.latest_result
+            result, pair_stamps = view._latest_with_pair()
             with self._lock:
+                end = time.time()
+                rgb_stale = result["state"] != "stale" and any(
+                    end - (r["rgb"] or view.start_ns / 1e9) > view.age
+                    for r in view.received
+                )
                 if (versions != self._versions(selected)
-                        or any(not 0 <= time.time() - f["capture_timestamp_ns"] / 1e9 <= view.age
-                               for f in result["capture_frames"])):
+                        or any(not 0 <= end - stamp / 1e9 <= view.age for stamp in pair_stamps)
+                        or rgb_stale):
                     return dict(state="error", error="snapshot_invalidated", three_view_identity_closure=False)
             return dict(result, instance_id=inst.key)
         if mode != "all_pairs":

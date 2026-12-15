@@ -808,6 +808,70 @@ class MultiPairTest(unittest.TestCase):
         self.assertEqual(by_id["ac"]["reason"], "cross_view_time_offset_exceeded")
         self.assertEqual(by_id["bc"]["reason"], "cross_view_time_offset_exceeded")
 
+    def test_reopen_plus_objects_gap_keeps_invalidated_pairs(self):
+        self.trio()
+        # Advance > max_age (1.0s) while A RGB and B/C keep updating, but A Objects stops.
+        self.clock.time.return_value = 2.5
+        for edge in ("ab", "ac"):
+            sync = self.plugin._instances[edge].sync
+            sync.ingest(0, "rgb", frame("a", 2_400_000_000, 200, 1), None, 2.5)
+            other = edge[1]
+            sync.ingest(1, "rgb", frame(other, 2_400_000_000, 200, 1), None, 2.5)
+            sync.ingest(1, "objects", frame(other, 2_400_000_000, 200, 1), {"objects": []}, 2.5)
+        for cam in ("b", "c"):
+            sync = self.plugin._instances["bc"].sync
+            idx = sync.ids.index(cam)
+            sync.ingest(idx, "rgb", frame(cam, 2_400_000_000, 200, 1), None, 2.5)
+            sync.ingest(idx, "objects", frame(cam, 2_400_000_000, 200, 1), {"objects": []}, 2.5)
+
+        # Now reopen A (generation=2) at 2.45s RGB only -> AB and AC become session_changed.
+        self.plugin._instances["ab"].sync.ingest(0, "rgb", frame("a", 2_450_000_000, 1, 2), None, 2.5)
+        self.plugin._instances["ac"].sync.ingest(0, "rgb", frame("a", 2_450_000_000, 1, 2), None, 2.5)
+        reopened = self.check("session_changed")
+        self.assertEqual(set(reopened["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
+        self.assertEqual(reopened["round_alignment"]["unaffected_pairs"], ["bc"])
+
+        # Deliver new-session A Objects at 2.46s (mismatched with 2.45s RGB, AND > max_age gap since A's last Objects at 1.2s).
+        # The objects-gap _invalidate must NOT wipe session_changed before exact-matched recovery!
+        for edge in ("ab", "ac"):
+            sync = self.plugin._instances[edge].sync
+            sync.ingest(0, "objects", frame("a", 2_460_000_000, 2, 2), {"objects": []}, 2.5)
+            other = edge[1]
+            sync.ingest(1, "rgb", frame(other, 2_460_000_000, 201, 1), None, 2.5)
+            sync.ingest(1, "objects", frame(other, 2_460_000_000, 201, 1), {"objects": []}, 2.5)
+        for cam in ("b", "c"):
+            sync = self.plugin._instances["bc"].sync
+            idx = sync.ids.index(cam)
+            sync.ingest(idx, "rgb", frame(cam, 2_460_000_000, 201, 1), None, 2.5)
+            sync.ingest(idx, "objects", frame(cam, 2_460_000_000, 201, 1), {"objects": []}, 2.5)
+        after_gap = self.check("session_changed")
+        self.assertEqual(set(after_gap["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
+        self.assertEqual(after_gap["round_alignment"]["unaffected_pairs"], ["bc"])
+
+    def test_legacy_single_pair_snapshot_revalidates_expiry(self):
+        cfg = dict(
+            camera_ids=["a", "b"],
+            session_id="legacy_s1",
+            max_age_ms=250,
+            topics={
+                "a": {"rgb": "/legacy/a/rgb", "objects": "/legacy/a/objects"},
+                "b": {"rgb": "/legacy/b/rgb", "objects": "/legacy/b/objects"},
+            },
+        )
+        self.assertEqual(self.call("leg", "start", rig_json=json.dumps(cfg),
+                                   input_topics=wire(cfg))["state"], "running")
+        sync = self.plugin._instances["leg"].sync
+        for side, cam in enumerate(("a", "b")):
+            src = dict(frame_id=f"{cam}@legacy_s1", stamp_ns=1_000_000_000)
+            sync.ingest(side, "rgb", src, None, 1.2)
+            sync.ingest(side, "objects", src, {"objects": []}, 1.2)
+        # First time.time() at snapshot start is 1.20s (age 200ms <= 250ms); revalidation at 1.26s (260ms > 250ms).
+        self.clock.time.side_effect = [1.2, 1.26]
+        res = self.call("leg", "snapshot")
+        self.assertEqual(res["state"], "error")
+        self.assertEqual(res["error"], "snapshot_invalidated")
+        self.assertFalse(res["three_view_identity_closure"])
+
 
 def benchmark(count=500):
     cameras = [calibration(rig()["calibration"][i], i) for i in "ab"]
