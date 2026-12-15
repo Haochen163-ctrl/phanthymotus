@@ -192,9 +192,14 @@ class Synchronizer:
                 or identity["device_id"] != self.device_ids[side]):
             self._reject_capture(side, role, "capture_camera_or_device_mismatch")
             return None
+        session, clock = identity["capture_session_id"], identity["timestamp_source"]
         other = self.identities[1 - side]
-        if other is not None and identity["capture_session_id"] == other[0]:
+        if other is not None and session == other[0]:
             self._reject_capture(side, role, "capture_session_reused_between_cameras")
+            return None
+        current = self.identities[side]
+        if current is not None and session == current[0] and clock != current[1]:
+            self._reject_capture(side, role, "config_mismatch")
             return None
         return identity
 

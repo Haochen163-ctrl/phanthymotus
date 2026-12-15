@@ -879,6 +879,7 @@ class MultiPairTest(unittest.TestCase):
             ("wrong_camera", frame("c", stamp, 100)["frame_id"], True),
             ("wrong_device", f"motus.capture/1|a|a_color_optical_frame|{ord('a')*100+1:032x}|100|host_read|{'f'*32}", True),
             ("wrong_optical", frame("a", stamp, 100, optical="wrong_optical_frame")["frame_id"], True),
+            ("clock_change", frame("a", stamp, 100, clock="hardware")["frame_id"], True),
             ("valid_duplicate", frame("a", stamp, 100)["frame_id"], False),
         )
         for label, tag, should_invalidate in cases:
@@ -901,10 +902,12 @@ class MultiPairTest(unittest.TestCase):
                                      else "synchronized_bounded")
                 if should_invalidate:
                     self.assertEqual(res["round_pairs"], [])
+                    self.assertFalse(res["round_alignment"]["clock_error_verified"])
                     self.assertEqual(set(res["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
                     self.assertEqual(res["round_alignment"]["unaffected_pairs"], ["bc"])
                 else:
                     self.assertEqual(len(res["round_pairs"]), 3)
+                    self.assertTrue(res["round_alignment"]["clock_error_verified"])
                     self.assertEqual(res["round_alignment"]["invalidated_pairs"], [])
                     self.assertEqual(set(res["round_alignment"]["unaffected_pairs"]), {"ab", "ac", "bc"})
 
