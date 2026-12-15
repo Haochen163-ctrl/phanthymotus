@@ -647,7 +647,7 @@ class MultiPairTest(unittest.TestCase):
         self.assertEqual(self.call("cal", "start", rig_json=json.dumps(cfg),
                                    input_topics=wire(cfg))["state"], "running")
         sync = self.plugin._instances["cal"].sync
-        for seq, bad_size in enumerate((42, "640x480", [True, 480], [640]), start=10):
+        for seq, bad_size in enumerate((42, True, "640x480", [True, 480], ["640", 480], [640.0, 480.0], [640]), start=10):
             with self.subTest(bad_size=bad_size):
                 stamp = 1_000_000_000 + seq * 1_000_000
                 self.clock.time.return_value = stamp / 1e9 + 0.05
@@ -707,6 +707,106 @@ class MultiPairTest(unittest.TestCase):
         self.assertEqual(by_id["ab"]["reason"], "evidence_invalidated")
         self.assertEqual(by_id["ac"]["reason"], "missing_calibration")
         self.assertEqual(by_id["bc"]["reason"], "missing_calibration")
+
+    def test_malformed_object_name_serializes_cleanly(self):
+        cal = rig()["calibration"]
+        for cam in ("a", "b"):
+            cal[cam]["device_id"] = cam * 32
+            cal[cam]["calibration_version"] = "v1"
+        cfg = pair_config("ab", calibration=cal, depth=True)
+        self.assertEqual(self.call("cal", "start", rig_json=json.dumps(cfg),
+                                   input_topics=wire(cfg))["state"], "running")
+        sync = self.plugin._instances["cal"].sync
+        stamp = 1_010_000_000
+        self.clock.time.return_value = 1.2
+        depth = zlib.compress(np.full((480, 640), 1000, dtype="<u2").tobytes())
+        for side, cam in enumerate(cfg["camera_ids"]):
+            tag = f"motus.capture/1|{cam}|{cam}_color_optical_frame|{cam*32}|10|host_read|{cfg['device_ids'][side]}"
+            sec, ns = divmod(stamp, 10**9)
+            rgb = Mock(header=Mock(frame_id=tag, stamp=Mock(sec=sec, nanosec=ns)),
+                       data=b"\xff\xd8", format="jpeg")
+            dmsg = Mock(header=Mock(frame_id=tag, stamp=Mock(sec=sec, nanosec=ns)),
+                        data=depth, format="16UC1; compressedDepth zlib")
+            objs = [{"name": {"nested": [1, 2]}}] if side == 0 else [{"name": "cup", "confidence": 0.9, "bbox": [100, 100, 160, 160]}]
+            obj = Mock(data=json.dumps(dict(
+                source=dict(frame_id=tag, stamp_ns=stamp),
+                source_size=[640, 480],
+                objects=objs,
+            )))
+            self.plugin._receive(sync, side, "rgb", rgb)
+            self.plugin._receive(sync, side, "depth", dmsg)
+            self.plugin._receive(sync, side, "objects", obj)
+        snap = self.call("cal", "snapshot")
+        info = self.call("cal", "info")
+        published = []
+        pub = Mock(publish=lambda msg: published.append(json.loads(msg.data)))
+        self.plugin._publish(sync, pub, lambda: Mock())
+        for payload in (snap, info, published[-1]):
+            encoded = json.dumps(payload, allow_nan=False)
+            self.assertIn("invalid_detection_geometry", encoded)
+        self.assertEqual(snap["unmatched_targets"][0]["label"], {"nested": [1, 2]})
+
+    def test_reopen_mismatched_and_async_recovery_tracks_invalidated_pairs(self):
+        self.trio()
+        # Reopen A: deliver mismatched RGB (1025ms, seq 1) and Objects (1026ms, seq 2),
+        # plus valid B/C frames -> A has no exact-matched RGB+Objects pair yet.
+        for edge in ("ab", "ac"):
+            sync = self.plugin._instances[edge].sync
+            sync.ingest(0, "rgb", frame("a", 1_025_000_000, 1, 2), None, 1.2)
+            sync.ingest(0, "objects", frame("a", 1_026_000_000, 2, 2), {"objects": []}, 1.2)
+            other = edge[1]
+            self.feed(edge, other, 25, 101)
+        mismatched = self.check("session_changed")
+        self.assertEqual(set(mismatched["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
+        self.assertEqual(mismatched["round_alignment"]["unaffected_pairs"], ["bc"])
+
+        # Async arrival: Objects for seq 3 (1027ms) arrives before RGB for seq 3 -> still invalidated.
+        for edge in ("ab", "ac"):
+            sync = self.plugin._instances[edge].sync
+            sync.ingest(0, "objects", frame("a", 1_027_000_000, 3, 2), {"objects": []}, 1.2)
+        still_waiting = self.check("session_changed")
+        self.assertEqual(set(still_waiting["round_alignment"]["invalidated_pairs"]), {"ab", "ac"})
+        self.assertEqual(still_waiting["round_alignment"]["unaffected_pairs"], ["bc"])
+
+        # Matching RGB for seq 3 (1027ms) completes A on both AB and AC -> full recovery.
+        for edge in ("ab", "ac"):
+            sync = self.plugin._instances[edge].sync
+            sync.ingest(0, "rgb", frame("a", 1_027_000_000, 3, 2), None, 1.2)
+        for edge, cam in (("bc", "b"), ("bc", "c")):
+            self.feed(edge, cam, 25, 101)
+        recovered = self.check("synchronized_bounded")
+        self.assertEqual(recovered["round_alignment"]["invalidated_pairs"], [])
+        self.assertEqual(set(recovered["round_alignment"]["unaffected_pairs"]), {"ab", "ac", "bc"})
+
+    def test_late_frame_rejection_does_not_mark_valid_pair_invalidated(self):
+        self.trio((0, 10, 15))
+        ab_sync = self.plugin._instances["ab"].sync
+        # Inject an out-of-window late Objects frame (< start_ns) into AB.
+        ab_sync.ingest(0, "objects", frame("a", 900_000_000, 99, 1), {"objects": []}, 1.2)
+        self.assertEqual(ab_sync.rejected[0], "source_timestamp_outside_live_window")
+        res = self.check("synchronized_bounded")
+        self.assertEqual(len(res["round_pairs"]), 3)
+        self.assertEqual(res["round_alignment"]["invalidated_pairs"], [])
+        self.assertEqual(set(res["round_alignment"]["unaffected_pairs"]), {"ab", "ac", "bc"})
+
+    def test_local_expiry_without_common_window_invalidates_only_expired_pair(self):
+        self.start("ab", max_age_ms=250)
+        self.start("ac", max_age_ms=1000)
+        self.start("bc", max_age_ms=1000)
+        offsets = {"a": 0, "b": 40, "c": 83}
+        for edge in PAIRS:
+            for cam in edge:
+                self.feed(edge, cam, offsets[cam], 100)
+        # Advance clock between snapshot start (1.20s) and revalidation (1.26s) while common_window fails.
+        self.clock.time.side_effect = [1.2, 1.2, 1.26]
+        res = self.check("global_time_span_exceeded")
+        self.assertEqual(res["round_pairs"], [])
+        self.assertEqual(res["round_alignment"]["invalidated_pairs"], ["ab"])
+        self.assertEqual(set(res["round_alignment"]["unaffected_pairs"]), {"ac", "bc"})
+        by_id = {p["instance_id"]: p for p in res["pairs_latest"]}
+        self.assertEqual(by_id["ab"]["reason"], "evidence_invalidated")
+        self.assertEqual(by_id["ac"]["reason"], "cross_view_time_offset_exceeded")
+        self.assertEqual(by_id["bc"]["reason"], "cross_view_time_offset_exceeded")
 
 
 def benchmark(count=500):

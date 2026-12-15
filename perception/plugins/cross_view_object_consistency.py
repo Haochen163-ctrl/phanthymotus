@@ -45,12 +45,31 @@ def freeze(value):
     return value
 
 
+def thaw(value):
+    """Convert frozen or non-JSON-safe values back to plain JSON-serializable structures."""
+    if isinstance(value, (MappingProxyType, dict)):
+        return {str(k): thaw(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [thaw(v) for v in value]
+    if value is None or isinstance(value, (str, int, bool)):
+        return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.floating):
+        scalar = float(value)
+        return scalar if math.isfinite(scalar) else None
+    return str(value)
+
+
 class Synchronizer:
     def __init__(self, config):
         self.share_capture = None
         self.share_failure = None
         self.invalidation_epoch = 0
         self.session_changed = False
+        self.failure_invalidated = False
         self.session = config.get("session_id")
         self.device_ids = config.get("device_ids")
         self.live_capture = self.device_ids is not None
@@ -148,6 +167,7 @@ class Synchronizer:
     def _invalidate(self, cutoff):
         self.invalidation_epoch += 1
         self.session_changed = False
+        self.failure_invalidated = False
         self.cutover_ns = max(self.cutover_ns, cutoff)
         for buffers in (*self.buffers, *self.headers):
             for buffer in buffers.values():
@@ -161,6 +181,7 @@ class Synchronizer:
                 self.share_failure(self, side, reason)
             else:
                 self._invalidate(max(self.rgb_high) + 1)
+                self.failure_invalidated = True
         return False
 
     def _accept_capture(self, side, role, source, stamp):
@@ -193,6 +214,16 @@ class Synchronizer:
             self.rgb_high[side] = stamp
         self.latest_sequence[side][role] = sequence
         return True
+
+    def _has_side_evidence(self, side, now):
+        rgb_headers = self.headers[side]["rgb"]
+        if not self.objects_connected[side]:
+            return any(0 <= now - stamp / 1e9 <= self.age for stamp in rgb_headers)
+        obj_headers = self.headers[side]["objects"]
+        return any(
+            0 <= now - stamp / 1e9 <= self.age and obj_headers.get(stamp) == tag
+            for stamp, tag in rgb_headers.items()
+        )
 
     def ingest(self, side, role, source, data, now):
         if not self.live_capture:
@@ -236,8 +267,10 @@ class Synchronizer:
         if len(buffer) > self.capacity:
             buffer.popitem(last=False)
             headers.popitem(last=False)
-        if self.session_changed and all(b["rgb"] and b["objects"] for b in self.buffers):
+        if (self.session_changed or self.failure_invalidated) and all(
+                self._has_side_evidence(s, now) for s in (0, 1)):
             self.session_changed = False
+            self.failure_invalidated = False
 
     def snapshot_view(self, now):
         # Payloads are owned by ingest and never edited after insertion. Pin references
@@ -257,6 +290,7 @@ class Synchronizer:
             identities=tuple(self.identities), received=tuple(MappingProxyType(dict(r)) for r in self.received),
             rejected=tuple(self.rejected), objects_connected=tuple(self.objects_connected),
             start_ns=self.start_ns, live_capture=self.live_capture, session_changed=self.session_changed,
+            failure_invalidated=self.failure_invalidated,
             age=self.age, skew=self.skew, time_error_ms=self.time_error_ms,
             cameras=tuple(self.cameras) if self.cameras else None,
             calibration_version=self.calibration_version, calibration_reason=self.calibration_reason,
@@ -299,6 +333,7 @@ class SnapshotView:
     start_ns: int
     live_capture: bool
     session_changed: bool
+    failure_invalidated: bool
     age: float
     skew: float
     time_error_ms: float | None
@@ -411,9 +446,9 @@ class SnapshotView:
         if runtime is not None and runtime._comparison and runtime._comparison[0] == pair:
             comparison = runtime._comparison[1]
         else:
-            comparison = compare(
+            comparison = thaw(compare(
                 objects, depths, self.cameras, self.tolerance, self.gate,
-                self.ambiguity, self.minimum)
+                self.ambiguity, self.minimum))
             if runtime is not None:
                 runtime._comparison = (pair, comparison)
         result.update(comparison, capability_level=2)
@@ -453,10 +488,12 @@ def common_window(views):
         for side, camera in enumerate(view.ids):
             frames = set(view.complete(side).items())
             if not frames:
-                if any(view.rejected):
+                if view.failure_invalidated and any(view.rejected):
                     return next(r for r in view.rejected if r), None, None, None
                 if view.session_changed:
                     return "session_changed", None, None, None
+                if any(view.rejected):
+                    return next(r for r in view.rejected if r), None, None, None
                 if view.received[side]["rgb"] and not view.frames[side]:
                     return "stale", None, None, None
                 return ("missing_objects" if view.frames[side] else "missing_rgb"), None, None, None
@@ -736,6 +773,7 @@ class CrossViewObjectConsistencyPlugin:
         for peer, i in self._peers(camera):
             peer.rejected[i] = reason
             peer._invalidate(max(peer.rgb_high) + 1)
+            peer.failure_invalidated = True
 
     def _share_capture(self, sync, side, role, identity, stamp):
         # Called with the receive lock held. Sequence deduplication stays local.
@@ -831,7 +869,7 @@ class CrossViewObjectConsistencyPlugin:
             result = view.latest_result
             with self._lock:
                 if (versions != self._versions(selected)
-                        or any(time.time() - f["capture_timestamp_ns"] / 1e9 > view.age
+                        or any(not 0 <= time.time() - f["capture_timestamp_ns"] / 1e9 <= view.age
                                for f in result["capture_frames"])):
                     return dict(state="error", error="snapshot_invalidated", three_view_identity_closure=False)
             return dict(result, instance_id=inst.key)
@@ -862,8 +900,8 @@ class CrossViewObjectConsistencyPlugin:
         invalidated = [
             item["instance_id"] for item in output["pairs_latest"]
             if views[item["instance_id"]].session_changed
+            or views[item["instance_id"]].failure_invalidated
             or item["state"] == "stale"
-            or any(views[item["instance_id"]].rejected)
             or item["reason"] in ("session_changed", "invalid_or_offline_capture_frame",
                                   "capture_camera_or_device_mismatch",
                                   "capture_session_reused_between_cameras")]
@@ -892,25 +930,32 @@ class CrossViewObjectConsistencyPlugin:
                 changed = changed or self._select(key, args).keys() != selected.keys()
             except ValueError:
                 changed = True
-            expired = stamps and not 0 <= end - min(stamps.values()) / 1e9 <= min(
+            expired_instances = {
+                k for i, k in enumerate(selected)
+                if output["pairs_latest"][i]["state"] != "stale" and (
+                    any(not 0 <= end - f["capture_timestamp_ns"] / 1e9 <= views[k].age
+                        for f in output["pairs_latest"][i]["capture_frames"])
+                    or any(end - (r["rgb"] or views[k].start_ns / 1e9) > views[k].age
+                           for r in views[k].received)
+                )
+            }
+            round_expired = bool(stamps) and not 0 <= end - min(stamps.values()) / 1e9 <= min(
                 v.age for v in views.values())
-            if changed or expired:
+            if changed or round_expired:
                 alignment.update(status="round_invalidated_during_evaluation",
                                  clock_error_verified=False, shared_frames={},
                                  camera_ages_ms={}, earliest_freshness_ms=None)
                 output["round_pairs"] = []
-                inv_during = []
+            if changed or round_expired or expired_instances:
+                inv_during = set(alignment["invalidated_pairs"])
                 for i, (k, inst) in enumerate(selected.items()):
-                    inst_expired = any(
-                        not 0 <= end - f["capture_timestamp_ns"] / 1e9 <= views[k].age
-                        for f in output["pairs_latest"][i]["capture_frames"]
-                    )
-                    if (not inst.sync or (inst.generation, inst.invalidation_epoch) != versions[k][:2]
-                            or inst_expired):
-                        inv_during.append(k)
+                    inst_changed = (not inst.sync
+                                    or (inst.generation, inst.invalidation_epoch) != versions[k][:2])
+                    if inst_changed or k in expired_instances:
+                        inv_during.add(k)
                         output["pairs_latest"][i] = dict(views[k].base(), instance_id=k, async_only=True,
                                                         reason="evidence_invalidated")
-                alignment["invalidated_pairs"] = inv_during
+                alignment["invalidated_pairs"] = [k for k in selected if k in inv_during]
                 alignment["unaffected_pairs"] = [k for k in selected if k not in inv_during]
         return output
 
